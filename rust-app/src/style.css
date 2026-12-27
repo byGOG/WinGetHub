@@ -57,7 +57,7 @@ dialog::backdrop { background: #000a; }
 .app-icon.has-logo .app-initial { visibility: hidden; }
 .app-icon.has-logo img { opacity: 1; }
 
-/* Compact list-based package center from the original Tamga design. */
+/* Compact list-based package center from the original WinGetHub design. */
 .sidebar { padding: 18px 12px; display:flex; flex-direction:column; gap:6px; }
 .brand { padding:0 7px; font-size:20px; margin-bottom:12px; }
 .brand img { width:36px; height:36px; }
@@ -299,10 +299,10 @@ kbd,.section-heading button { background:#212c3b; border:1px solid #354358; font
 .drawer-footer { padding:15px; }
 .update-dashboard .metric { background:#202d3e; }
 @media (prefers-reduced-motion:no-preference) {
- @keyframes tamgaSpin { to { transform:rotate(360deg); } }
- @keyframes tamgaEnter { from { opacity:0;transform:translateY(6px); } }
- .spinning svg { animation:tamgaSpin 1s linear infinite; }
- dialog[open] { animation:tamgaEnter .16s ease-out; }
+ @keyframes wingethubSpin { to { transform:rotate(360deg); } }
+ @keyframes wingethubEnter { from { opacity:0;transform:translateY(6px); } }
+ .spinning svg { animation:wingethubSpin 1s linear infinite; }
+ dialog[open] { animation:wingethubEnter .16s ease-out; }
 }
 @media(max-width:1000px){
  .shell { grid-template-columns:208px minmax(0,1fr); }
@@ -505,3 +505,9 @@ kbd,.section-heading button { background:#212c3b; border:1px solid #354358; font
 .selection-description {visibility:hidden;color:#b6e8ff;}
 .selection-item:is(.show-description,:has(button:focus-visible)) .selection-category {visibility:hidden;}
 .selection-item:is(.show-description,:has(button:focus-visible)) .selection-description {visibility:visible;}
+
+.brand strong {white-space:nowrap;letter-spacing:-.65px;}
+@media(max-width:900px) {
+ .sidebar .brand {font-size:17px;gap:6px;padding-inline:2px;}
+ .sidebar .brand img {width:31px;height:31px;}
+}

@@ -1,4 +1,4 @@
-# Tamga 1.x → Rust geçiş envanteri
+# Tamga 1.x → WinGetHub geçiş envanteri
 
 Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 satır, 381.771 bayt), version.json 1.2.11. Katalog 154 kayıt: 96 WinGet (Store dahil), 48 URL, 10 PowerShell; 21 kategori. README'de 148 yazıyor; gerçek katalog esas alındı. Mevcut dalın kaynak dosyaları korunacak.
 
@@ -33,3 +33,7 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 ## Test durumu
 
 Saf Rust testleri ve Windows derleme workflow'u eklendi. CI, gerçek paket kurma/kaldırma/indirme komutu çalıştırmaz. Windows çalışma zamanı ve paket eşdeğerliği bu ilk aşamada doğrulanmış sayılmaz.
+
+## WinGetHub 0.4.0
+
+Windows programı, pencere, uygulama menüsü, Hakkında ve derleme çıktısı WinGetHub adını ve ortak simgeyi kullanıyor. Eski PowerShell kaynakları korunuyor.

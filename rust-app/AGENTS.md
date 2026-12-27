@@ -1,4 +1,4 @@
-# Tamga Rust geçişi
+# WinGetHub Rust geçişi
 
 Bu dizindeki çalışmalar için önce MIGRATION.md envanterini, açık taslak PR'ı ve dalın güncel durumunu kontrol et. Tamamlanan işleri envantere işle.
 

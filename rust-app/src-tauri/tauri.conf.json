@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Tamga (Rust Preview)",
-  "version": "0.3.8",
-  "identifier": "com.bygog.tamga.preview",
+  "productName": "WinGetHub",
+  "mainBinaryName": "WinGetHub",
+  "version": "0.4.0",
+  "identifier": "com.bygog.wingethub",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -13,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Tamga — Rust Önizleme",
+        "title": "WinGetHub",
         "width": 1100,
         "height": 800,
         "minWidth": 780,
@@ -30,7 +31,8 @@
       "nsis"
     ],
     "icon": [
-      "../../assets/tamga-logo.ico"
+      "icons/icon.ico",
+      "icons/icon.png"
     ]
   }
 }

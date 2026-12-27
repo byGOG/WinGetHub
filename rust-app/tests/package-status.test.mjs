@@ -19,7 +19,7 @@ import {searchMatch} from "../src/package-status.ts";
 test("Turkish search tolerates ASCII input and matches across fields",()=>{
  assert.ok(searchMatch("iletisim sifre","İletişim","Şifre yöneticisi"));
  assert.ok(searchMatch("IŞIK","isik"));
- assert.ok(searchMatch("  ","Tamga"));
+ assert.ok(searchMatch("  ","WinGetHub"));
  assert.equal(searchMatch("firefox","Google Chrome"),false);
 });
 

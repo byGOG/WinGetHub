@@ -317,7 +317,7 @@ pub fn download_directory() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("%LOCALAPPDATA%"))
-        .join("Tamga")
+        .join("WinGetHub")
         .join("packages")
 }
 

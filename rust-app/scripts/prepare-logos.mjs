@@ -31,7 +31,7 @@ for (const [index, entry] of catalog.Applications.entries()) {
   let bytes;
   let fileStem = String(index);
   if (Object.hasOwn(overrides, name)) {
-    // Existing Tamga vendor overrides take precedence over the catalog.
+    // Existing WinGetHub vendor overrides take precedence over the catalog.
     const filename = overrides[name];
     if (!/^(?:brands\/)?[a-z0-9-]+\.png$/i.test(filename)) throw new Error('Invalid logo filename');
     if (filename.startsWith('brands/')) {
@@ -52,8 +52,8 @@ for (const [index, entry] of catalog.Applications.entries()) {
   paths[name] = '/brand-logos/' + file;
 }
 
-const brand = await readFile(resolve(repo, 'assets/tamga-logo.png'));
-if (typeOfImage(brand) !== 'png') throw new Error('Invalid Tamga brand logo');
-await writeFile(resolve(output, 'tamga.png'), brand);
-await writeFile(resolve(generated, 'logo-paths.ts'), '// Generated from existing Tamga assets; do not edit.\nexport const logoPaths: Record<string, string> = ' + JSON.stringify(paths, null, 2) + ';\n');
+const brand = await readFile(resolve(app, 'src-tauri/icons/icon.png'));
+if (typeOfImage(brand) !== 'png') throw new Error('Invalid WinGetHub brand logo');
+await writeFile(resolve(output, 'wingethub.png'), brand);
+await writeFile(resolve(generated, 'logo-paths.ts'), '// Generated from existing WinGetHub assets; do not edit.\nexport const logoPaths: Record<string, string> = ' + JSON.stringify(paths, null, 2) + ';\n');
 console.log('Bundled ' + Object.keys(paths).length + '/' + catalog.Applications.length + ' application logos');

@@ -1,6 +1,6 @@
 {
   "identifier": "main",
-  "description": "Local Tamga window; no shell or filesystem plugin access.",
+  "description": "Local WinGetHub window; no shell or filesystem plugin access.",
   "windows": [
     "main"
   ],

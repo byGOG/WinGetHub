@@ -1,5 +1,5 @@
 use std::path::Path;
-use tamga_core::{read_args, safe_url, valid_id, Catalog, Operation, ReadOperation};
+use wingethub_core::{read_args, safe_url, valid_id, Catalog, Operation, ReadOperation};
 
 #[test]
 fn real_catalog_is_compatible() {

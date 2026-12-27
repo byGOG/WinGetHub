@@ -275,7 +275,7 @@ mod streaming_tests {
         let result = queue(&["7-Zip".into()], Operation::Download, |_| true,
             |_| true, |_, _| panic!("Unexpected list"), |p| {
                 assert_eq!(p.args[0], "download");
-                assert!(std::path::Path::new(&p.args[7]).ends_with("Tamga/packages/7zip.7zip"));
+                assert!(std::path::Path::new(&p.args[7]).ends_with("WinGetHub/packages/7zip.7zip"));
                 Ok(ReadResult { success: true, code: Some(0), stdout: String::new(), stderr: String::new() })
             }).unwrap();
         assert!(result[0].verified);
@@ -283,7 +283,7 @@ mod streaming_tests {
 
     #[test]
     fn empty_directory_or_manifest_alone_is_not_a_download() {
-        let root = std::env::temp_dir().join(format!("tamga-payload-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("wingethub-payload-{}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         std::fs::write(root.join("manifest.yaml"), "test").unwrap();
         std::fs::write(root.join("installer.bin"), "").unwrap();

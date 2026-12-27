@@ -1,10 +1,21 @@
 <div align="center">
 
-<img src="assets/tamga-logo.png" alt="Tamga logosu" width="112" height="112">
+<img src="rust-app/src-tauri/icons/icon.png" alt="WinGetHub" width="96" height="96">
 
-# Tamga
+# WinGetHub
 
-**Windows uygulamalarını tek yerden keşfet, kur, kaldır ve güncelle.**
+Windows için WinGet tabanlı uygulama merkezi
+
+[Uygulama ve derleme rehberi](rust-app/README.md) · [Geçiş durumu](rust-app/MIGRATION.md)
+
+</div>
+
+## Önceki PowerShell sürümü
+
+
+<div align="center">
+
+**Tamga 1.x ile Windows uygulamalarını tek yerden keşfet, kur, kaldır ve güncelle.**
 
 [![Windows 10 ve 11](https://img.shields.io/badge/Windows-10%20ve%2011-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20ve%207-5391FE?logo=powershell&logoColor=white)](https://learn.microsoft.com/powershell/)

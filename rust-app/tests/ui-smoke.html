@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><title>Tamga UI test</title>
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>WinGetHub UI test</title>
 <div id="app"></div>
 <script>
 const warmStart=innerWidth>1250;
@@ -26,11 +26,11 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   const data={...await (await fetch("/fixture.json")).json(),UpdatedAt:"2026-04-17"};
   const ids=data.Applications.filter(a=>a.Id&&(!a.Action||a.Action==="Winget")).map(a=>[a.Id,a.InstallArguments?.includes("msstore")?"Microsoft Store":"WinGet"]);
   const key=JSON.stringify([data.SchemaVersion,data.UpdatedAt,"v1",ids]);
-  localStorage.setItem("tamga.lookup.v2",JSON.stringify({key,entries:{"Mozilla Firefox":{time:Date.now(),value:null}}}));
+  localStorage.setItem("wingethub.lookup.v2",JSON.stringify({key,entries:{"Mozilla Firefox":{time:Date.now(),value:null}}}));
   if(warmStart){
    const packages=[{name:"Google Chrome",id:"Google.Chrome",installed:"123",available:"124",source:"winget"}];
    const mapped=ids.map(([id,source])=>[data.Applications.find(a=>a.Id===id).Name,id,source]);
-   localStorage.setItem("tamga.inventory.v1",JSON.stringify({
+   localStorage.setItem("wingethub.inventory.v1",JSON.stringify({
     key:JSON.stringify([data.SchemaVersion,data.UpdatedAt,mapped]),time:Date.now(),winget:"v1",
     packages,absent:["Mozilla Firefox"]
    }));
@@ -73,6 +73,9 @@ try {
  if(warmStart)assert(scans===0&&checks===0,"Warm start queried WinGet");
  else assert(find(".scan-note").textContent.includes("Kısmi tarama"),"Original scan error lost");
  assert(firefoxChecks===0&&find(".scan-note").textContent.toLocaleLowerCase("tr").includes("önbellekten"),"Cache not used");
+ const brand=find(".brand");
+ assert(brand.querySelector("strong").textContent==="WinGetHub"&&brand.scrollWidth<=brand.clientWidth+1,"Brand name or width");
+ assert(brand.querySelector("img").getAttribute("src")==="/brand-logos/wingethub.png","Brand icon");
  const brands = {
    "uBlock Origin":"ublock-origin", "TWP Translate Web Pages":"twp", "Firefox Relay":"firefox-relay",
    "WinRAR":"winrar", "Proton VPN":"proton-vpn", "Yahoo Mail":"yahoo-mail"
@@ -94,7 +97,7 @@ try {
  assert(scans===fullScans&&firefoxChecks===1,"F5 must bypass cache");
  assert(!find(".state.unknown")&&find(".scan-note").textContent.includes("Katalog tarandı"),"Unnecessary warning after recovery");
  const beforeAction=checks;
- const savedTime=JSON.parse(localStorage.getItem("tamga.inventory.v1")).time;
+ const savedTime=JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time;
  const tools=find(".side-tools");
  const y=tools.getBoundingClientRect().top;
  find("nav").scrollTop=500;
@@ -188,6 +191,7 @@ try {
    const dialog=find("dialog[open]");
    assert(dialog&&dialog.getBoundingClientRect().bottom<=innerHeight,"Dialog "+title);
    if(title==="Hakkında"){
+     assert(dialog.textContent.includes("WinGetHub")&&dialog.querySelector("img").src===brand.querySelector("img").src,"About branding");
      assert(!dialog.textContent.includes("Katalog tarihi")&&!dialog.textContent.includes("2026-04-17"),"Unexpected catalog date in About");
      assert(dialog.textContent.includes(" uygulama")&&dialog.textContent.includes(" kategori"),"Missing catalog counts");
    }
@@ -225,7 +229,7 @@ try {
  updateCard().querySelector(".visibility-toggle").click();
  assert(!updateCard()&&find(".update-filters .primary").disabled,"Hidden update still selected");
  assert(find('.update-filters [aria-label="Gizlenenler"]').textContent.includes("1"),"Hidden count");
- assert(JSON.parse(localStorage.getItem("tamga.hidden-updates.v1"))[0][1]==="124","Preference lost");
+ assert(JSON.parse(localStorage.getItem("wingethub.hidden-updates.v1"))[0][1]==="124","Preference lost");
  find('.update-filters [aria-label="Gizlenenler"]').click();
  assert(!updateCard().querySelector("input"),"Hidden item can be updated");
  updateCard().querySelector(".visibility-toggle").click();
@@ -259,7 +263,7 @@ try {
  await new Promise(resolve=>setTimeout(resolve,40));
  assert(scans===fullScans&&checks===beforeAction+2&&attempts.at(-1)==="download"&&output.isConnected&&output.textContent.includes("Örnek sonuç"),"Download rescan or missing log");
  assert(find('button[aria-label="İndirilen dosyaları göster"]'),"Cache shortcut missing");
- assert(JSON.parse(localStorage.getItem("tamga.inventory.v1")).time===savedTime,"Action extended full cache lifetime");
+ assert(JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time===savedTime,"Action extended full cache lifetime");
  backdrop(find("dialog[open]"));
  find('nav button[aria-label="Tüm uygulamalar"]').click();
  const expected=["WizTree","WinRAR","7-Zip"].map(name=>{

@@ -29,9 +29,9 @@ let detailSequence=0, updateFilter:"all"|"update"|"review"|"hidden"="all";
 let lastScan:string|null=null;
 const absent=new Set<string>();
 let refreshDetail:(()=>void)|null=null;
-let layout=localStorage.getItem("tamga.layout")==="grid"?"grid":"list";
+let layout=localStorage.getItem("wingethub.layout")==="grid"?"grid":"list";
 let filter="all";
-const cacheKey="tamga.lookup.v2";
+const cacheKey="wingethub.lookup.v2";
 let reused=0;
 function unresolvedCount(){return catalog?.Applications.filter(a=>state(a)==="unknown").length??0;}
 function lookupCache(key:string,force:boolean):Record<string,unknown>{
@@ -93,7 +93,7 @@ const state=(a:Entry):State=>{
  const p=record(a);
  return !isPackage(a)?(a.Action==="PowerShell"?"script":"web"):p?(hidden(p)?"installed":updateKind(p)??"installed"):inventory?.complete||absent.has(a.Name)?"missing":"unknown";
 };
-const hiddenKey="tamga.hidden-updates.v1";
+const hiddenKey="wingethub.hidden-updates.v1";
 const hiddenUpdates=new Map<string,string>();
 try{
  const pairs=JSON.parse(localStorage.getItem(hiddenKey)??"[]");
@@ -137,8 +137,8 @@ const source=(a:Entry)=>a.InstallArguments?.includes("msstore")?"Microsoft Store
 const website=(a:Entry)=>!!(a.Url||catalog?.OfficialWebsites[a.Name]);
 
 const shell=el("div","","shell");root.append(shell);
-const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const brandImg=el("img");brandImg.src="/brand-logos/tamga.png";brandImg.alt="";
-const brandText=el("div");brandText.append(el("strong","Tamga"),el("p","Uygulama merkezi","muted"));brand.append(brandImg,brandText);
+const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const brandImg=el("img");brandImg.src="/brand-logos/wingethub.png";brandImg.alt="";
+const brandText=el("div");brandText.append(el("strong","WinGetHub"),el("p","Uygulama merkezi","muted"));brand.append(brandImg,brandText);
 const nav=el("nav");nav.setAttribute("aria-label","Kategoriler");
 const sideTools=el("div","","side-tools");
 sidebar.append(brand,el("p","KATEGORİLER","side-label"),nav,sideTools);
@@ -157,7 +157,7 @@ const sort=el("select");sort.setAttribute("aria-label","Sıralama");
 for(const [value,label] of [["default","Katalog sırası"],["az","Ad · A–Z"],["za","Ad · Z–A"]])sort.add(new Option(label,value));
 sort.onchange=()=>{render();grid.scrollTop=0;};
 for(const [name,title] of [["list","Liste görünümü"],["grid","Kart görünümü"]] as const){
- const b=button("",title,()=>{layout=name;localStorage.setItem("tamga.layout",name);render();});
+ const b=button("",title,()=>{layout=name;localStorage.setItem("wingethub.layout",name);render();});
  b.dataset.layout=name;b.append(glyph(name));modes.append(b);
 }
 const viewBar=el("div","","view-bar");viewBar.append(filters,sort,modes);
@@ -215,11 +215,11 @@ async function openTool(target:"defender"|"uac"|"cache"|"winget"){try{await invo
 async function openSite(a:Entry){try{await invoke("open_website",{name:a.Name});}catch(e){showError(e);}}
 async function launch(a:Entry){try{await invoke("launch_application",{name:a.Name});}catch(e){showError(e);}}
 function showAbout(){
- const hero=panelHero("","Tamga","byGOG · Uygulama merkezi");
+ const hero=panelHero("","WinGetHub","byGOG · Uygulama merkezi");
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.3.8","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.4.0","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
@@ -235,7 +235,7 @@ function renderTools(){
  sideButton("Güncelleme Merkezi",inventory?updateText():"Tarama bekleniyor","↻",()=>{updatesView=true;search.value="";updateFilter="all";renderNav();render();grid.scrollTop=0;},"gold"),
  sideButton("Microsoft Defender","Windows Güvenliği'ni aç","◈",()=>openTool("defender")),
  sideButton("UAC Ayarları","Windows ayarlarını aç","◉",()=>openTool("uac")),
- sideButton("Hakkında","Tamga · byGOG","ⓘ",showAbout),
+ sideButton("Hakkında","WinGetHub · byGOG","ⓘ",showAbout),
  wingetButton());
 }
 type Availability="checking"|"ready"|"missing"|"unknown";
@@ -281,7 +281,7 @@ function renderWingetReport(){
  const ready=availability==="ready";
  const missing=availability==="missing";
  const hero=panelHero(ready?"✓":"!",ready?"WinGet kurulu ve çalışıyor":missing?"WinGet bulunamadı":"WinGet durumu doğrulanamadı",
-  ready?"Tamga, uygulamaları kurmak, güncellemek ve kaldırmak için WinGet kullanır.":
+  ready?"WinGetHub, uygulamaları kurmak, güncellemek ve kaldırmak için WinGet kullanır.":
   missing?"Windows, WinGet komutunu bulamadı. Uygulama Yükleyicisi eksik veya komut kısayolu kapalı olabilir.":
   "WinGet sürümü okunamadı. Bu durum tek başına WinGet’in kaldırıldığı anlamına gelmez.",
   ready?"teal":"amber");
@@ -304,7 +304,7 @@ function renderWingetReport(){
   const steps=el("ol","","winget-steps");
   for(const step of ["Microsoft Store’da Uygulama Yükleyicisi’ni (App Installer) aç ve yükle veya güncelle.",
    "Windows Ayarları’nda Uygulama yürütme diğer adları bölümünden winget.exe seçeneğini kontrol et.",
-   "Tamga’ya dön ve Tekrar dene düğmesine bas."])steps.append(el("li",step));
+   "WinGetHub’a dön ve Tekrar dene düğmesine bas."])steps.append(el("li",step));
   body.append(steps,panelActions(help,button("Tekrar dene","WinGet durumunu tekrar kontrol et",showWinget,"primary")));
  }
 }
@@ -509,7 +509,7 @@ function render(){
  if(!renderedRows)grid.append(el("p",updatesView?(scanning?"Güncellemeler taranıyor…":"Bu görünümde paket bulunamadı."):"Eşleşen uygulama bulunamadı.","empty-state"));
  all.disabled=!vis.some(selectable);setSelection();
 }
-const inventoryKey="tamga.inventory.v1";
+const inventoryKey="wingethub.inventory.v1";
 let scannedAt=0;
 function packageIds(data:Catalog){
  return new Map(data.Applications.filter(isPackage).map(a=>[a.Name,a.Id!] as const));
@@ -718,7 +718,7 @@ async function showPlan(names:string[],operation:Operation){
   const plans=await invoke<Plan[]>("plan_packages",{names:targets,operation});
   if(!popup.open||!pending.isConnected)return;
   const skipped=names.length-targets.length;
-  const warning=operation==="download"?"Yükleyiciler Tamga önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Windows onayından sonra kaldırma başlayacak.":"Windows onayından sonra paketler sırayla işlenecek. Yönetici izni istenebilir.";
+  const warning=operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Windows onayından sonra kaldırma başlayacak.":"Windows onayından sonra paketler sırayla işlenecek. Yönetici izni istenebilir.";
   const list=el("div","","queue-list");
   popupTitle.textContent=verbs[operation]+" · "+plans.length+" paket";
   popupBody.replaceChildren(diagnostics(warning),list);

@@ -1,4 +1,8 @@
-# Tamga — Rust geçişi (önizleme)
+<img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
+
+# WinGetHub 0.4.0
+
+Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
 Mevcut Tamga 1.x PowerShell/WPF sürümü değişmeden çalışır. Bu klasör Rust + Tauri 2 + TypeScript (Vite) ile ayrı bir Windows 10/11 önizlemesidir. Tam özellik eşdeğerliği henüz yoktur.
 
@@ -38,7 +42,7 @@ Güncelleme Merkezi, WinGet'in sürüm bilgisi olan güncellemelerini ve kurulu 
 
 ## Paket merkezi
 
-Arama tüm kategorilerde çalışır ve Türkçe karakterlerin ASCII karşılıklarını da kabul eder. Liste veya kart tercihi cihazda saklanır. Durum filtreleri geçerli arama ve kategoriye uygulanır. İlk açılışta toplu tarama yapılır. Eksik sonuçlarda eşleşmeyen WinGet paketleri arka planda ikişer ikişer sorgulanır. Sorgu hataları belirsiz kalır. Panel dışına tıklamak veya Esc tuşuna basmak ayrıntıları ve açılır pencereleri kapatır. "Kurulu değil" sonucu o kaynakta eşleşme bulunmadığını belirtir. Elle taşınmış veya farklı kaynaklardan edinilmiş kopyalar algılanmayabilir. F5 veya yenile düğmesi önbelleği atlar. Son tam taramadan itibaren bir saat boyunca açılışta yerel paket listesi kullanılır. Paket adları ve sürümler bu kullanıcı profilinde tutulur. Son tarama saati alt çubukta gösterilir. Katalog değişirse veya kayıt bozulursa açılışta yeniden taranır. Eksik sonuçlar belirsiz kalır. Tamga dışında yapılan değişiklikleri hemen görmek için F5 kullanın.
+Arama tüm kategorilerde çalışır ve Türkçe karakterlerin ASCII karşılıklarını da kabul eder. Liste veya kart tercihi cihazda saklanır. Durum filtreleri geçerli arama ve kategoriye uygulanır. İlk açılışta toplu tarama yapılır. Eksik sonuçlarda eşleşmeyen WinGet paketleri arka planda ikişer ikişer sorgulanır. Sorgu hataları belirsiz kalır. Panel dışına tıklamak veya Esc tuşuna basmak ayrıntıları ve açılır pencereleri kapatır. "Kurulu değil" sonucu o kaynakta eşleşme bulunmadığını belirtir. Elle taşınmış veya farklı kaynaklardan edinilmiş kopyalar algılanmayabilir. F5 veya yenile düğmesi önbelleği atlar. Son tam taramadan itibaren bir saat boyunca açılışta yerel paket listesi kullanılır. Paket adları ve sürümler bu kullanıcı profilinde tutulur. Son tarama saati alt çubukta gösterilir. Katalog değişirse veya kayıt bozulursa açılışta yeniden taranır. Eksik sonuçlar belirsiz kalır. WinGetHub dışında yapılan değişiklikleri hemen görmek için F5 kullanın.
 
 Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştırır. Gerçek paket işlemi başlatmaz.
 
@@ -46,8 +50,8 @@ Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştı
 
 Tarama bitince uygulamaları seçip Kur veya Önbelleğe indir düğmesini kullanın. Güncelleme Merkezi seçilenleri günceller. Kart üzerindeki çöp kutusu tek uygulamayı kaldırmak için plan açar. WinGet komutu, standart çıktı ve hata mesajları salt okunur bir panelde gösterilir. Panel gizlenirse alt çubuktan yeniden açılabilir.
 
-İndirilen dosyalar %LOCALAPPDATA%\Tamga\packages altında paket kimliğine göre ayrılır. WinGet başarı kodu ve klasörde boş olmayan dosya aranır. Tamga ayrıca bir imza doğrulaması yapmaz. Önbellekten çevrimdışı kurulum sunulmaz. Uygun olmayan seçimler atlanır. Ek paketler dahil listeyi inceleyin. Windows onayında varsayılan yanıt Hayır'dır. Son onaydan önce WinGet paketlerde değişiklik yapmaz.
+İndirilen dosyalar %LOCALAPPDATA%\WinGetHub\packages altında paket kimliğine göre ayrılır. WinGet başarı kodu ve klasörde boş olmayan dosya aranır. WinGetHub ayrıca bir imza doğrulaması yapmaz. Önbellekten çevrimdışı kurulum sunulmaz. Uygun olmayan seçimler atlanır. Ek paketler dahil listeyi inceleyin. Windows onayında varsayılan yanıt Hayır'dır. Son onaydan önce WinGet paketlerde değişiklik yapmaz.
 
-Kuyruk seri ilerler. Tamga kaynak veya paket sözleşmelerini kendiliğinden kabul etmez. Anlaşma gereken paketler başarısız olabilir. WinGet veya yükleyici yönetici izni isteyebilir. Kalanları durdur düğmesi çalışan paketin bitmesini bekler. Pencereyi gizlemek kuyruğu durdurmaz. İlk hata ya da doğrulanamayan sonuç kalan işlemleri durdurur. Önceki değişiklikler geri alınmaz. İşlem sonrasında yalnızca işlem gören katalog paketlerinin durumu yenilenir. Bu yenileme tam tarama süresini uzatmaz.
+Kuyruk seri ilerler. WinGetHub kaynak veya paket sözleşmelerini kendiliğinden kabul etmez. Anlaşma gereken paketler başarısız olabilir. WinGet veya yükleyici yönetici izni isteyebilir. Kalanları durdur düğmesi çalışan paketin bitmesini bekler. Pencereyi gizlemek kuyruğu durdurmaz. İlk hata ya da doğrulanamayan sonuç kalan işlemleri durdurur. Önceki değişiklikler geri alınmaz. İşlem sonrasında yalnızca işlem gören katalog paketlerinin durumu yenilenir. Bu yenileme tam tarama süresini uzatmaz.
 
 Kartın adına, logosuna veya boş bölümüne tıklamak seçimi değiştirir. Düğmeler ve onay kutusu bağımsız çalışır. Güncelleme Merkezi'nde **Bu sürümü gizle** sunulan sürümü sayaçtan ve güncelleme seçiminden çıkarır. **Gizlenenler → Yeniden göster** ile geri alınabilir. Tercih yereldir ve farklı bir sürüm sunulduğunda yeni güncelleme görünür.

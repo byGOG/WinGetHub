@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod packages;
-use tamga_core::inventory::{self, Inventory, SystemShortcut};
-use tamga_core::{Catalog, Operation, Plan, ReadOperation, ReadResult};
+use wingethub_core::inventory::{self, Inventory, SystemShortcut};
+use wingethub_core::{Catalog, Operation, Plan, ReadOperation, ReadResult};
 use tauri_plugin_opener::OpenerExt;
 
 #[tauri::command]
@@ -12,12 +12,12 @@ fn catalog() -> Result<Catalog, String> {
 
 #[tauri::command]
 fn plan_packages(names: Vec<String>, operation: Operation) -> Result<Vec<Plan>, String> {
-    Catalog::bundled()?.plan(&names, operation, &tamga_core::download_directory())
+    Catalog::bundled()?.plan(&names, operation, &wingethub_core::download_directory())
 }
 
 #[tauri::command]
 async fn read_winget(operation: ReadOperation) -> Result<ReadResult, String> {
-    tauri::async_runtime::spawn_blocking(move || tamga_core::read_winget(operation))
+    tauri::async_runtime::spawn_blocking(move || wingethub_core::read_winget(operation))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -94,5 +94,5 @@ fn main() {
             open_system_tool
         ])
         .run(tauri::generate_context!())
-        .expect("Tamga başlatılamadı");
+        .expect("WinGetHub başlatılamadı");
 }

@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
-use tamga_core::{execution::{execute, Outcome}, Operation, Plan};
+use wingethub_core::{execution::{execute, Outcome}, Operation, Plan};
 
 const IDLE: u8 = 0;
 const ACTIVE: u8 = 1;
@@ -30,7 +30,7 @@ fn confirm(window: &tauri::WebviewWindow, plans: &[Plan], op: Operation) -> bool
         Operation::Download => "Önbelleğe indir · Kurulum yapılmayacak",
     };
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
-    let title = wide("Tamga · WinGet onayı");
+    let title = wide("WinGetHub · WinGet onayı");
     for (page, chunk) in plans.chunks(10).enumerate() {
         let mut message = format!("{action} · {} paket · Sayfa {}/{}\n\n", plans.len(), page + 1, plans.len().div_ceil(10));
         for p in chunk {
