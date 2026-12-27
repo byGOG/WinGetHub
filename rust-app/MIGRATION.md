@@ -37,3 +37,5 @@ Saf Rust testleri ve Windows derleme workflow'u eklendi. CI, gerçek paket kurma
 ## WinGetHub 0.4.0
 
 Windows programı, pencere, uygulama menüsü, Hakkında ve derleme çıktısı WinGetHub adını ve ortak simgeyi kullanıyor. Eski PowerShell kaynakları korunuyor.
+
+GitHub ana kılavuzu, Windows derleme bağlantıları ve geri bildirim formları WinGetHub adına taşındı.

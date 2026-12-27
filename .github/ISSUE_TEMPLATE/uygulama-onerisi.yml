@@ -1,5 +1,5 @@
 name: Uygulama önerisi
-description: Tamga kataloğuna yeni bir uygulama veya kaynak önerin.
+description: WinGetHub kataloğuna yeni bir uygulama veya kaynak önerin.
 title: "[Uygulama]: "
 labels: ["katalog", "öneri"]
 body:
@@ -61,3 +61,4 @@ body:
       options:
         - label: Resmî kaynağı ve paket kimliğini kontrol ettim.
           required: true
+
