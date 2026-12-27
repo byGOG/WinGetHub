@@ -1,0 +1,31 @@
+name: Hata bildirimi
+description: WinGetHub'da karşılaştığınız bir sorunu bildirin.
+title: "[Hata] "
+body:
+  - type: markdown
+    attributes:
+      value: "Günlük ve ekran görüntülerinden kullanıcı adlarını, kişisel dosya yollarını ve anahtarları çıkarın."
+  - type: input
+    id: version
+    attributes:
+      label: WinGetHub ve Windows sürümleri
+      placeholder: "0.4.0 · Windows 11 24H2"
+    validations:
+      required: true
+  - type: input
+    id: winget
+    attributes:
+      label: WinGet sürümü
+      description: WinGet panelinde görünen sürümü veya durum mesajını yazın.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Sorunu nasıl tekrarlayabiliriz?
+      description: İlgili uygulamayı, izlediğiniz adımları, beklediğiniz ve gördüğünüz sonucu paylaşın.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Hata mesajı veya çıkış kodu
+      render: text
