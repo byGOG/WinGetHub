@@ -1,7 +1,8 @@
 name: WinGetHub
 on:
+  workflow_dispatch:
   push:
-    branches: [rust-migration]
+    branches: [main, rust-migration]
     paths: ['rust-app/**', 'catalog.json', 'logos.json', 'assets/**', '.github/workflows/rust-preview.yml']
   pull_request:
     paths: ['rust-app/**', 'catalog.json', 'logos.json', 'assets/**', '.github/workflows/rust-preview.yml']

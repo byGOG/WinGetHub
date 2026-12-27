@@ -28,7 +28,7 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 - Komut tipi, kimlik ve kaynak Rust tarafında seçilir. Ham shell, `cmd /C`, PowerShell `iex`, rastgele parametre ve yükseltilmiş sürekli süreç kullanılmaz.
 - v0.3.0 sürümünde kurulum, yükseltme ve kaldırma için Windows onayı gerekir. Salt okunur komutlar için de anlaşmalar otomatik kabul edilmez.
 - Önbelleğe indirme de açık Windows onayı gerektirir. Paket testleri örnek WinGet yanıtlarıyla çalışır.
-- Yeni binary ve katalog dağıtımından önce Windows 10/11 testleri, dependency lock dosyaları, imzalı sürüm ve geri dönüş planı. Eski bootstrapper ve main korunur; özellik matrisi tamamlanana kadar merge/release önerilmez.
+- Yeni binary ve katalog dağıtımından önce Windows 10/11 testleri, dependency lock dosyaları, imzalı sürüm ve geri dönüş planı. Eski başlatıcı korunur. Kararlı sürüm öncesinde özellik matrisi tamamlanmalı.
 
 ## Test durumu
 
@@ -39,3 +39,4 @@ Saf Rust testleri ve Windows derleme workflow'u eklendi. CI, gerçek paket kurma
 Windows programı, pencere, uygulama menüsü, Hakkında ve derleme çıktısı WinGetHub adını ve ortak simgeyi kullanıyor. Eski PowerShell kaynakları korunuyor.
 
 GitHub ana kılavuzu, Windows derleme bağlantıları ve geri bildirim formları WinGetHub adına taşındı.
+Rust uygulaması main dalında rust-app altında, önceki PowerShell sürümü kök dizinde tutulur. Windows iş akışı her iki dalı destekler.
