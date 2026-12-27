@@ -40,3 +40,7 @@ Windows programı, pencere, uygulama menüsü, Hakkında ve derleme çıktısı 
 
 GitHub ana kılavuzu, Windows derleme bağlantıları ve geri bildirim formları WinGetHub adına taşındı.
 Rust uygulaması main dalında rust-app altında, önceki PowerShell sürümü kök dizinde tutulur. Windows iş akışı her iki dalı destekler.
+
+## WinGetHub 0.5.0
+
+Ayarlar paneli tema, vurgu rengi, kart sıklığı, simge ve yazı boyutu, animasyon, terminal ve açılış sayfası tercihlerini yerel olarak saklar. Sistem teması işletim sisteminin açık/koyu tercihine uyar. Bozuk ayarlar varsayılan değerlere döner. Görünüm sıfırlama önbelleğe ve gizli güncellemelere dokunmaz.

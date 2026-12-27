@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.4.0 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.5.0 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -16,6 +16,10 @@
 3. ZIP dosyasını bir klasöre çıkar ve **WinGetHub.exe** dosyasını aç. Yönetici olarak başlatman gerekmez.
 
 Bu önizleme için WebView2 gerekir. Paket işlemleri için WinGet kullanılır. GitHub Actions arşivlerinin süresi dolabilir. İndirme görünmüyorsa [Windows derleme rehberini](rust-app/README.md) kullanabilirsin.
+
+## Kişiselleştirme
+
+**Ayarlar** bölümünü sol menüden veya **Ctrl + ,** ile aç. Beş tema ve altı vurgu renginden birini seç. Kart sıklığını, uygulama simgelerini, kart yazılarını, animasyonları ve terminal temasını değiştirebilirsin. Görünüm hemen uygulanır. Açılış sayfası tercihi bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar.
 
 ## İlk kullanım
 

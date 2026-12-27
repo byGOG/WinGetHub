@@ -98,6 +98,29 @@ try {
  assert(!find(".state.unknown")&&find(".scan-note").textContent.includes("Katalog tarandı"),"Unnecessary warning after recovery");
  const beforeAction=checks;
  const savedTime=JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time;
+ const openPrefs=()=>find('button[aria-label="Ayarlar"]').click();
+ openPrefs();
+ const prefArea=find(".preferences");
+ assert(prefArea&&prefArea.scrollWidth<=prefArea.clientWidth+1,"Settings overflow");
+ const prefKey="wingethub.appearance.v1";
+ const prefRoot=document.documentElement;
+ for(const mode of ["graphite","black","night","system","light"]){
+   find('.pref-theme [data-value="'+mode+'"]').click();
+   assert(prefRoot.dataset.theme===mode,"Theme preview");
+ }
+ find('.pref-accent [data-value="iris"]').click();
+ find('.pref-density [data-value="compact"]').click();
+ const iconSize=find('.preferences select[name=icons]');
+ iconSize.value="large";iconSize.dispatchEvent(new Event("change"));
+ assert(find(".app-card .app-icon").offsetWidth===48,"Icon resize");
+ assert(JSON.parse(localStorage.getItem(prefKey)).accent==="iris","Accent preference");
+ backdrop(find("dialog[open]"));
+ openPrefs();
+ assert(find('.pref-density [data-value="compact"]').getAttribute("aria-pressed")==="true","Density not retained");
+ find(".preferences footer button").click();
+ assert(prefRoot.dataset.palette==="night"&&prefRoot.dataset.icons==="normal","Preference reset");
+ assert(JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time===savedTime,"Preference reset lost cache");
+ find(".preferences .primary").click();
  const tools=find(".side-tools");
  const y=tools.getBoundingClientRect().top;
  find("nav").scrollTop=500;

@@ -88,3 +88,17 @@ test("WinGet terminal distinguishes command, progress, exit code and summary",()
   ["Package installation failed","error"],["7-Zip","normal"]
  ])assert.equal(terminalTone(line),tone,line);
 });
+
+import {defaults,parsePreferences,palette} from "../src/preferences.ts";
+
+test("appearance accepts only supported keys and values",()=>{
+ assert.deepEqual(parsePreferences(null),defaults);
+ assert.deepEqual(parsePreferences("{invalid"),defaults);
+ assert.deepEqual(parsePreferences('{"start":"updates","theme":"light","accent":"constructor","text":42,"unknown":"x"}'),
+  {...defaults,start:"updates",theme:"light"});
+});
+test("system palette follows OS, explicit selections remain fixed",()=>{
+ assert.equal(palette("system",true),"light");
+ assert.equal(palette("system",false),"night");
+ assert.equal(palette("black",true),"black");
+});
