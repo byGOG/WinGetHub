@@ -1,6 +1,6 @@
 [package]
 name = "wingethub-desktop"
-version = "0.5.2"
+version = "0.6.0"
 edition = "2021"
 
 [build-dependencies]
@@ -11,3 +11,5 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 wingethub-core = { path = "../core" }
+sha2 = "0.11"
+tempfile = "3"

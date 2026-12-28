@@ -214,6 +214,56 @@ function diagnostics(text:string){return el("p",text,"panel-note");}
 function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları veya önizlemeyi kapat"));}
 function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=String(e);}
 async function openTool(target:"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
+type ScriptPreview={name:string;origin:string;destination:string;digest:string;text:string};
+function scriptButton(a:Entry){
+ const b=button("Çalıştır",a.Name+" PowerShell betiğini incele",()=>void previewScript(a),"script-launch");
+ b.prepend(glyph("terminal"));
+ return b;
+}
+async function previewScript(a:Entry){
+ if(running){showQueue();return;}
+ if(drawer.open)drawer.close();
+ const body=el("section","","script-review");
+ const hero=panelHero(">_",a.Name,a.Description);
+ const message=el("p","Betik önizleme için indiriliyor…","script-message");
+ message.setAttribute("role","status");
+ const close=button("Vazgeç","Betik penceresini kapat",()=>popup.close());
+ body.append(hero,message,panelActions(close));
+ systemPopup("PowerShell",body);
+ popupBody.scrollTop=0;
+ const current=()=>popup.open&&body.isConnected;
+ try{
+  const p=await invoke<ScriptPreview>("preview_script",{name:a.Name});
+  if(!current())return;
+  if(p.name!==a.Name)throw Error("Betik adı eşleşmedi.");
+  const info=el("dl","","script-info");
+  for(const [label,value] of [["Kaynak",p.origin],["İndirilen adres",p.destination],["SHA-256",p.digest]]){
+   if(label==="İndirilen adres"&&value===p.origin)continue;
+   info.append(el("dt",label),el("dd",value));
+  }
+  const code=el("pre",p.text,"script-code");
+  code.tabIndex=0;code.setAttribute("aria-label","İndirilen betiğin içeriği");
+  message.textContent="Bu internet betiği sistem ayarlarını değiştirebilir veya başka kodlar indirebilir. SHA-256 değeri yayıncıyı doğrulamaz. Yalnızca güvendiğin betikleri çalıştır.";
+  const run=button("PowerShell’de çalıştır","PowerShell’de çalıştır",async()=>{
+   if(!current()||run.disabled)return;
+   run.disabled=true;
+   let result:string;
+   try{
+    const started=await invoke<boolean>("run_script",{name:p.name,digest:p.digest});
+    result=started?"PowerShell açıldı. Sonucu oradan takip et. Başka bir işlem için önce PowerShell penceresini kapat.":"İptal edildi. Betik başlatılmadı.";
+   }catch(e){result=String(e);}
+   if(!current()){showError(result);return;}
+   message.textContent=result;
+   close.textContent="Kapat";
+   body.replaceChildren(hero,message,panelActions(close));
+   close.focus();
+  },"primary");
+  body.replaceChildren(hero,info,code,message,panelActions(close,run));
+  close.focus({preventScroll:true});
+ }catch(e){
+  if(current()){message.textContent=String(e);close.textContent="Kapat";}
+ }
+}
 async function openSite(a:Entry){try{await invoke("open_website",{name:a.Name});}catch(e){showError(e);}}
 async function launch(a:Entry){try{await invoke("launch_application",{name:a.Name});}catch(e){showError(e);}}
 function showSettings(){
@@ -224,7 +274,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.5.2","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.0","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
@@ -487,6 +537,7 @@ function render(){
   card.classList.toggle("chosen",selected.has(a.Name));
   const row=el("div","","card-actions");
   row.append(updatesView&&p&&hidden(p)?el("span","GİZLENDİ","state unknown"):badge(a));
+  if(a.Action==="PowerShell")row.append(scriptButton(a));
   if(p)row.append(button("▶",a.Name+" uygulamasını aç",()=>void launch(a),"icon-button launch"));
   row.append(button("ⓘ",a.Name+" uygulama ayrıntıları",()=>void showDetail(a),"icon-button"));
   if(website(a))row.append(button("↗",a.Name+" resmî sitesini aç",()=>void openSite(a),"icon-button link"));
@@ -636,7 +687,7 @@ async function showDetail(a:Entry){
  versions.append(installed,glyph("arrow"),available);versions.hidden=!isPackage(a);
  const fields=el("dl","","fields");
  fields.append(field("Paket kimliği",a.Id??undefined),field("Kaynak",isPackage(a)?source(a):a.Action??"Web"));
- const metaStatus=el("p",isPackage(a)?"WinGet ayrıntıları alınıyor…":"Bu kaynak önizleme modunda çalıştırılmaz.","muted");
+ const metaStatus=el("p",isPackage(a)?"WinGet ayrıntıları alınıyor…":a.Action==="PowerShell"?"Çalıştır düğmesi önce betiği indirip gösterir. Başlatmak için ayrıca Windows onayı gerekir.":"Bu bağlantı tarayıcıda açılır.","muted");
  const meta=el("section","","detail-section");
  drawerBody.replaceChildren(hero,versions,el("h3","Paket bilgileri","detail-label"),fields,metaStatus,meta);
  drawerBody.scrollTop=0;
@@ -652,6 +703,7 @@ async function showDetail(a:Entry){
   drawerFooter.replaceChildren();
   if(state(a)==="update")drawerFooter.append(button("Güncelle","Güncelleme planını göster",()=>void showPlan([a.Name],"upgrade"),"primary"));
   if(p)drawerFooter.append(button("Kaldır","Kaldırma komutunu önizle",()=>void showPlan([a.Name],"uninstall"),"danger"));
+  if(a.Action==="PowerShell")drawerFooter.append(scriptButton(a));
   if(website(a))drawerFooter.append(button("Resmî site ↗","Resmî siteyi aç",()=>void openSite(a)));
   if(p)drawerFooter.append(button("Uygulamayı aç","Uygulamayı başlat",()=>void launch(a),"primary"));
   else if(isPackage(a))drawerFooter.append(button("Kur","Kurulum komutunu önizle",()=>void showPlan([a.Name],"install"),"primary"));

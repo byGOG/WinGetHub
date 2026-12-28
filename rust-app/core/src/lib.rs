@@ -1,3 +1,4 @@
+pub mod scripts;
 pub mod execution;
 pub mod inventory;
 use serde::{Deserialize, Serialize};

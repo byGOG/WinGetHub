@@ -3,13 +3,18 @@
 <script>
 const warmStart=innerWidth>1250;
 const fullScans=warmStart?1:2;
-let probe="ready";
+let probe="ready",scriptRuns=0;
 let attempts=[],scans=0,firefoxChecks=0,checks=0;
 window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=>{
  if(command==="read_winget"&&args.operation==="version"){
   if(probe==="missing")throw Error("WinGet bulunamadı.").message;
   if(probe==="unknown")throw Error("timeout");
   return {success:true,stdout:"v1.30.320"};
+ }
+ if(command==="preview_script")return {name:args.name,origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
+ if(command==="run_script"){
+  if(args.name!=="Winfetch"||args.digest!=="abc"||Object.keys(args).length!==2)throw Error("Invalid script request");
+  scriptRuns++;return false;
  }
  if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation]}));
  if(command==="execute_packages"){
@@ -147,6 +152,22 @@ try {
  find("nav").scrollTop=500;
  assert(tools.getBoundingClientRect().top===y&&tools.getBoundingClientRect().bottom<=innerHeight,"Sidebar overflow");
  assert(find(".cards").clientHeight>80,"List collapsed");
+ find('nav button[aria-label="Betikler & Otomasyon"]').click();
+ assert(document.querySelectorAll(".cards .script-launch").length===10&&!find(".cards input"),"Script buttons");
+ const openScript=async()=>{
+  find('button[aria-label="Winfetch PowerShell betiğini incele"]').click();
+  await new Promise(resolve=>setTimeout(resolve,25));
+ };
+ await openScript();
+ assert(find(".script-code").textContent.includes("<b>")&&!find(".script-code b")&&!scriptRuns,"Script preview");
+ backdrop(find("dialog[open]"));
+ assert(!scriptRuns,"Backdrop started script");
+ await openScript();
+ find(".script-review .primary").click();
+ await new Promise(resolve=>setTimeout(resolve,25));
+ assert(scriptRuns===1&&find(".script-message").textContent.includes("başlatılmadı"),"Native denial ignored");
+ backdrop(find("dialog[open]"));
+ find('nav button[aria-label="Tüm uygulamalar"]').click();
  const search=find("input[type=search]");
  search.value="Mozilla Firefox";search.dispatchEvent(new Event("input"));
  assert(document.querySelectorAll(".app-card").length===1,"Search failed");

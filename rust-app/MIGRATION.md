@@ -17,7 +17,7 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 | Set-UpdateCenterPackages, Start-NextUpdate | Güncelleme merkezi, sürümler, sürüm bazlı gizleme ve geri alma, katalog içi güncelleme ve katalog dışı salt okunur kayıtlar | Katalog dışı seçim ve seri yürütme |
 | Start-SecurityScan, Test-TamgaPendingReboot | Güvenlik Merkezi ve kayıt defteri taraması kaldırıldı. Defender ve UAC kısayolları korundu. WinGet durumu, sürüm denetimi ve yardım adımları eklendi. | Windows üzerinde canlı doğrulama |
 | Resolve-TamgaLaunchTarget, Start-TamgaInstalledApp | Başlat menüsünde eşleşen uygulama kısayolunu açma | Registry/AppUserModelID kapsamı ve özel alias çözümleme |
-| Invoke-TamgaCatalogCommand | PowerShell kayıtları site olarak görüntülenir, komut saklanır ama UI'ya verilmez | İncelenmiş/izinli, açıkça onaylı işlem politikası; uzaktan betik otomatik yürütülmez |
+| Invoke-TamgaCatalogCommand | Sabit HTTPS kaynağı, kod önizlemesi, Windows onayı ve ayrı PowerShell penceresi | Canlı Windows doğrulaması |
 | Save/Import-FailedOperations, Failure Center | Henüz yok | Kalıcı hata geçmişi, retry, güvenli log |
 | Get-TamgaLocalVersion, Start/Complete-TamgaSelfUpdate, install.ps1, .bat | Ayrı sürüm ve build | İmzalı artifact + güncelleme doğrulama, rollback; mevcut 1.x kullanıcıları için geçiş tasarımı |
 | Set-WingetCardState, Save-TamgaFile, Confirm-TamgaHash | WinGet yoksa hata | Microsoft resmi App Installer, mimari, hash/imza ve kullanıcı onayı; Sandbox matrisi |
@@ -52,3 +52,7 @@ Aydınlık tema ve sistemin açık modunda menü başlıkları, arama ipucu, kar
 ## WinGetHub 0.5.2
 
 Grafit zeminli, altın ok işaretli logo hem uygulamada hem Windows simgesinde kullanılıyor. Windows simgesi 16, 24, 32, 48 ve 256 piksel boyutlarını içeriyor.
+
+## WinGetHub 0.6.0
+
+Betikler tek tek incelenip onaylanır. Betik kaynağı Rust tarafında belirlenir. Katalog komut metni çalıştırılmaz. Testler gerçek betikleri başlatmaz.
