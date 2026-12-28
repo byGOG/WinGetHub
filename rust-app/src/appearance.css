@@ -134,3 +134,4 @@
 :root[data-palette=light] .update-dashboard .update-filters button.active {color:var(--accent);border-color:var(--ring);background:var(--tint);}
 :root[data-palette=light] .preferences button[aria-pressed=true]:not(.pref-accent button) {color:var(--accent);}
 :root[data-palette=light] .preferences button.primary:enabled:hover {background:color-mix(in srgb,var(--accent) 85%,black);}
+:root.switching-palette * {transition:none!important;}

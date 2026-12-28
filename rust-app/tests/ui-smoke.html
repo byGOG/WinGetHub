@@ -109,7 +109,6 @@ try {
    assert(prefRoot.dataset.theme===mode,"Theme preview");
  }
  find('.pref-accent [data-value="iris"]').click();
- await new Promise(resolve=>setTimeout(resolve,230));
  // Read actual rendered colors after theme changes, including the search placeholder.
  const luminance=css=>{
    const channels=css.match(/[\d.]+/g).slice(0,3).map(n=>Number(n)/255)

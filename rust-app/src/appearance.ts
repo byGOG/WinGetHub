@@ -10,8 +10,15 @@ const colors={
 function apply(){
  const root=document.documentElement;
  const mode=palette(prefs.theme,light.matches);
+ // Swap foregrounds and backgrounds together, including OS theme changes.
+ const switching=root.dataset.palette!==undefined && root.dataset.palette!==mode;
+ if(switching) root.classList.add("switching-palette");
  Object.assign(root.dataset,prefs,{palette:mode});
  root.style.setProperty("--accent",colors[prefs.accent][mode==="light"?1:0]);
+ if(switching){
+  void root.offsetWidth;
+  root.classList.remove("switching-palette");
+ }
 }
 apply();
 light.addEventListener("change",apply);
