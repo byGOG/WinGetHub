@@ -217,7 +217,7 @@ async function openTool(target:"defender"|"uac"|"cache"|"winget"){try{await invo
 type ScriptPreview={policy:string|null;name:string;origin:string;destination:string;digest:string;text:string};
 function scriptButton(a:Entry){
  const b=button("Çalıştır",a.Name+" PowerShell betiğini incele",()=>void previewScript(a),"script-launch");
- b.prepend(glyph("terminal"));
+ b.prepend(glyph("shield"));
  return b;
 }
 async function previewScript(a:Entry){
@@ -229,7 +229,7 @@ async function previewScript(a:Entry){
  message.setAttribute("role","status");
  const close=button("Vazgeç","Betik penceresini kapat",()=>popup.close());
  body.append(hero,message,panelActions(close));
- systemPopup("PowerShell",body);
+ systemPopup("PowerShell · Yönetici onayı",body);
  popupBody.scrollTop=0;
  const current=()=>popup.open&&body.isConnected;
  try{
@@ -251,26 +251,24 @@ async function previewScript(a:Entry){
   };
   policy.textContent="Yürütme ilkesi · "+(p.policy??"Okunamadı")+" — "+(notes[p.policy??""]??"Yönetici oturumunda farklı kurallar geçerli olabilir.");
   message.textContent="Yönetici yetkisi bu betiğin tüm bilgisayarı değiştirmesine izin verir. Betik ek kod indirebilir. SHA-256 yayıncıyı doğrulamaz.";
-  const run=button("Normal çalıştır","PowerShell’de çalıştır",()=>void start(false));
-  const elevated=button("Yönetici olarak çalıştır","Yönetici olarak çalıştır",()=>void start(true),"primary");
-  elevated.prepend(glyph("shield"));
-  async function start(admin:boolean){
-   if(!current()||run.disabled)return;
-   run.disabled=elevated.disabled=true;
+  const elevated=button("Yönetici olarak çalıştır","Yönetici olarak çalıştır",async()=>{
+   if(!current()||elevated.disabled)return;
+   elevated.disabled=true;
    close.textContent="Gizle";
-   message.textContent=admin?"Windows onayı bekleniyor. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.":"PowerShell onayı bekleniyor…";
+   message.textContent="Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
    let result:string;
    try{
-    const started=await invoke<boolean>("run_script",{name:p.name,digest:p.digest,admin});
-    result=!started?"İptal edildi. Betik başlatılmadı.":admin?"Yönetici PowerShell işlemi sona erdi. Çıkış kodu 0.":"PowerShell açıldı. Sonucu oradan takip et. Başka bir işlem için önce PowerShell penceresini kapat.";
+    const started=await invoke<boolean>("run_script_as_admin",{name:p.name,digest:p.digest});
+    result=!started?"İptal edildi. Betik başlatılmadı.":"Yönetici PowerShell işlemi sona erdi. Çıkış kodu 0.";
    }catch(e){result=String(e);}
    if(!current()){showError(result);return;}
    message.textContent=result;
    close.textContent="Kapat";
    body.replaceChildren(hero,policy,message,panelActions(close));
    close.focus();
-  }
-  body.replaceChildren(hero,info,code,policy,message,panelActions(close,run,elevated));
+  },"primary");
+  elevated.prepend(glyph("shield"));
+  body.replaceChildren(hero,info,code,policy,message,panelActions(close,elevated));
   close.focus({preventScroll:true});
  }catch(e){
   if(current()){message.textContent=String(e);close.textContent="Kapat";}
@@ -286,7 +284,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.1","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.2","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));

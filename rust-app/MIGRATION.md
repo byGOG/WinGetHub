@@ -60,3 +60,7 @@ Betikler tek tek incelenip onaylanır. Betik kaynağı Rust tarafında belirleni
 ## WinGetHub 0.6.1
 
 PowerShell önizlemesi mevcut hesabın yürütme ilkesini gösterir. İsteğe bağlı yönetici başlatması Windows runas onayını kullanır. İşlem boyunca geçici dosya ve klasör kilitlenir. Yürütme ilkesi, internet bölgesi ve UAC ayarları korunur.
+
+## WinGetHub 0.6.2
+
+Tüm katalog betikleri için tek başlatma yolu yönetici onayıdır. Onay iptal edilirse başka bir başlatma denenmez. WinGetHub ayrıcalık yükseltmez ve PowerShell yürütme ilkesini değiştirmez.

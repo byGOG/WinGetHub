@@ -66,18 +66,18 @@ fn download(name: String, origin: &str) -> Result<Preview, String> {
 }
 
 #[tauri::command]
-pub async fn run_script(window: tauri::WebviewWindow, name: String, digest: String, admin: bool) -> Result<bool, String> {
+pub async fn run_script_as_admin(window: tauri::WebviewWindow, name: String, digest: String) -> Result<bool, String> {
     let guard = crate::packages::acquire()?;
     let preview = PENDING.lock().map_err(|_| "Önizleme kilitli.")?.take()
         .filter(|(time,p)| time.elapsed() < Duration::from_secs(600) && p.name == name && p.digest == digest)
         .ok_or("Betik önizlemesini yenileyin.")?.1;
-    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard, admin))
+    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard))
         .await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
-fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::QueueGuard, admin: bool) -> Result<bool, String> {
-    use std::os::windows::{fs::OpenOptionsExt, process::CommandExt};
+fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::QueueGuard) -> Result<bool, String> {
+    use std::os::windows::fs::OpenOptionsExt;
     use std::fs::{self, OpenOptions};
     #[link(name="user32")]
     extern "system" {
@@ -85,58 +85,47 @@ fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::Queu
     }
     let handle = window.hwnd().map_err(|e| e.to_string())?;
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
-    let title = wide(if admin { "WinGetHub · Yönetici yetkisi" } else { "WinGetHub · PowerShell onayı" });
-    let mode = if admin { "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir." } else { "PowerShell'de çalıştır" };
+    let title = wide("WinGetHub · Yönetici yetkisi");
+    let mode = "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir.";
     let warning = wide(&format!("{mode}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
     if unsafe { MessageBoxW(handle.0 as isize,warning.as_ptr(),title.as_ptr(),0x134) } != 6 {
         return Ok(false);
     }
     let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
     // Prevent a directory swap while the Windows consent dialog is open.
-    let dir_lock = OpenOptions::new().read(true).share_mode(3)
+    let _dir_lock = OpenOptions::new().read(true).share_mode(3)
         .custom_flags(0x02000000).open(dir.path()).map_err(|e| e.to_string())?;
     let path = dir.path().join("WinGetHub.ps1");
     fs::write(&path,p.text.as_bytes()).map_err(|e| e.to_string())?;
     // Preserve Windows Internet-zone policy. Fail closed if the volume cannot store it.
     fs::write(dir.path().join("WinGetHub.ps1:Zone.Identifier"),b"[ZoneTransfer]\r\nZoneId=3\r\n")
         .map_err(|e| format!("İnternet bölgesi işaretlenemedi. {e}"))?;
-    let lock = OpenOptions::new().read(true).share_mode(1).open(&path).map_err(|e| e.to_string())?;
+    let _lock = OpenOptions::new().read(true).share_mode(1).open(&path).map_err(|e| e.to_string())?;
     if fs::read(&path).map_err(|e| e.to_string())? != p.text.as_bytes() {
         return Err("Önizlenen betik değişti.".into());
     }
-    if admin {
-        use std::os::windows::io::AsRawHandle;
-        use windows_sys::Win32::System::Threading::{WaitForSingleObject,GetExitCodeProcess};
-        let Some(process) = run_as_admin(handle.0 as isize, &path)? else { return Ok(false); };
-        // Stay on the blocking pool. Keep the verified file locked until the process exits.
-        let mut code = 0u32;
-        if unsafe { WaitForSingleObject(process.as_raw_handle(), u32::MAX) } != 0
-            || unsafe { GetExitCodeProcess(process.as_raw_handle(), &mut code) } == 0 {
-            return Err("PowerShell işlem sonucu alınamadı.".into());
-        }
-        if code != 0 {
-            return Err(format!("PowerShell çıkış kodu {code}. Yürütme ilkesi, imza koşulları veya betik hatası işlemi engellemiş olabilir."));
-        }
-        return Ok(true);
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::Threading::{WaitForSingleObject,GetExitCodeProcess};
+    let Some(process) = run_as_admin(handle.0 as isize, &path)? else { return Ok(false); };
+    // Stay on the blocking pool. Keep the verified file locked until the process exits.
+    let mut code = 0u32;
+    if unsafe { WaitForSingleObject(process.as_raw_handle(), u32::MAX) } != 0
+        || unsafe { GetExitCodeProcess(process.as_raw_handle(), &mut code) } == 0 {
+        return Err("PowerShell işlem sonucu alınamadı.".into());
     }
-    let mut child = std::process::Command::new(powershell()?)
-        .args(["-NoLogo","-NoProfile","-NoExit","-File"]).arg(&path)
-        .current_dir(dir.path()).creation_flags(0x10)
-        .spawn().map_err(|e| format!("PowerShell başlatılamadı. {e}"))?;
-    std::thread::spawn(move || {
-        let _ = child.wait();
-        drop(lock);
-        drop(dir_lock);
-        drop(dir);
-        drop(guard);
-    });
+    if code != 0 {
+        if p.policy.as_deref() == Some("Restricted") {
+            return Err(format!("PowerShell çıkış kodu {code}. Mevcut hesapta Restricted ilkesi .ps1 dosyalarını engelliyor. Yönetici yetkisi bu ilkeyi değiştirmez."));
+        }
+        return Err(format!("PowerShell çıkış kodu {code}. Yürütme ilkesi, imza koşulları veya betik hatası işlemi engellemiş olabilir."));
+    }
     Ok(true)
 }
 
 #[cfg(not(windows))]
 fn download(_: String, _: &str) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
 #[cfg(not(windows))]
-fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool) -> Result<bool,String> {
+fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard) -> Result<bool,String> {
     Err("Windows gerekli.".into())
 }
 
