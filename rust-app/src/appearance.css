@@ -14,8 +14,8 @@
  --line:#313131;--ink:#fff;--soft:#b7b7ba;
 }
 :root[data-palette=light] {
- color-scheme:light;--canvas:#eff3f8;--rail:#f8fafc;--surface:#fff;--control:#edf1f6;
- --line:#cdd6e1;--ink:#172339;--soft:#51647a;--on-accent:white;
+ color-scheme:light;--canvas:#dce5ef;--rail:#e9eff6;--surface:#fff;--control:#e1eaf4;
+ --line:#9aaec3;--ink:#101d32;--soft:#30445e;--on-accent:white;
 }
 :root {background:var(--canvas);color:var(--ink);scrollbar-color:var(--soft) transparent;}
 .sidebar {background:var(--rail);border-color:var(--line);}
@@ -53,9 +53,9 @@
 @media(max-height:700px){.side-tools .side-action:not(.winget-card):not(.gold) small {display:none;}}
 @media(max-width:900px){:root .cards:not(.gallery) .app-card {grid-template-columns:var(--icon-size) minmax(0,1fr);}}
 /* High contrast text on the light surfaces, preserving semantic status badges. */
-[data-palette=light] :is(.winget-card,.app-card.chosen,.panel-hero,.app-hero,.selection-window .popup-body,.status-list,.fields,.metric,.version-box,.console,.selection-item,.detail-status,.notice,.count.has-selection) {--soft:#c8d7e9;color:#f1f7ff;}
+[data-palette=light] :is(.winget-card,.app-card.chosen,.panel-hero,.app-hero,.selection-window .popup-body,.status-list,.fields,.metric,.version-box,.console,.selection-item,.detail-status,.notice:not(.scan-bar .notice)) {--soft:#c8d7e9;color:#f1f7ff;}
 [data-palette=light] :is(.popup-body,.drawer-body,.drawer-footer,.update-dashboard,.actions) button:not(.primary,.danger,.download,.quiet,.visibility-toggle,.icon-button,.preferences button) {background:var(--control);color:var(--ink);border-color:var(--line);}
-[data-palette=light] :is(.scan-bar .notice,.popup-head .icon-button,.card-actions .icon-button,.actions .count,.report-time,.winget-steps,.update-dashboard p,.update-filters button,.drawer-body>p) {color:var(--soft);}
+[data-palette=light] :is(.popup-head .icon-button,.card-actions .icon-button,.report-time,.winget-steps,.update-dashboard p,.update-filters button,.drawer-body>p) {color:var(--soft);}
 [data-palette=light] .card-actions .danger {color:#ad2944;}
 [data-palette=light] .card-actions .launch {color:#09715b;}
 [data-palette=light] .app-card.chosen {background:#def7ef;color:#113b34;--soft:#30564f;}
@@ -100,12 +100,37 @@
 :root .sidebar .winget-card .side-icon {color:var(--health);background:color-mix(in srgb,var(--health) 13%,transparent);}
 :root .app-card .app-content {min-width:0;overflow-wrap:anywhere;}
 :root[data-palette=light] .app-card.chosen {background:#def7ef;}
-:root[data-palette=light] .actions .count:not(.has-selection) {color:var(--ink);}
+:root[data-palette=light] .actions .count:disabled {color:var(--soft);opacity:1;}
 :root[data-palette=light] .actions .quiet:hover {color:var(--ink);background:var(--hover);}
 :root[data-palette=light] .popup-body .muted {color:var(--soft);}
 :root[data-palette=light] .update-dashboard .primary {background:var(--accent);color:white;}
 :root[data-palette=light] .update-dashboard .metric p {color:#c8d7e9;}
-:root[data-palette=light] .selection-window .popup-body {background:var(--surface);color:var(--ink);--soft:#51647a;}
+:root[data-palette=light] .selection-window .popup-body {background:var(--surface);color:var(--ink);--soft:#30445e;}
 :root[data-palette=light] .selection-window .selection-item {--soft:#c8d7e9;}
 :root[data-palette=light] .preferences button.primary {color:white;background:var(--accent);}
 :root[data-palette=light] .preferences select {color:var(--ink);}
+
+/* A light workspace needs explicit foregrounds for controls inherited from the dark base. */
+:root[data-palette=light] {
+ --tint:color-mix(in srgb,var(--accent) 9%,white);
+ --ring:color-mix(in srgb,var(--accent) 74%,var(--line));
+ scrollbar-color:#607895 var(--rail);
+}
+:root[data-palette=light] .sidebar .side-action:not(.winget-card) {color:var(--ink);}
+:root[data-palette=light] :is(.side-action-text strong,.app-content h2,.brand strong) {font-weight:650;}
+:root[data-palette=light] :is(.app-card,.search-box,.actions,.update-dashboard) {box-shadow:0 2px 4px #1429460d;}
+:root[data-palette=light] .app-card:not(.chosen):hover {border-color:var(--ring);border-left-color:var(--ring)!important;}
+:root[data-palette=light] .search-box input::placeholder {color:#384d65;opacity:1;}
+:root[data-palette=light] .search-box:focus-within {border-color:var(--accent);}
+:root[data-palette=light] :is(.nav-count,.filter-strip small,.app-content p,.scan-bar .notice,.scan-bar .scan-note) {color:var(--soft);opacity:1;}
+:root[data-palette=light] :is(.stats .pill:last-child,.version-pair>div:last-child strong,.update-card .visibility-toggle) {color:var(--accent);}
+:root[data-palette=light] .version-pair :is(small,strong) {color:var(--soft);}
+:root[data-palette=light] .gallery .card-actions {border-color:var(--line);}
+:root[data-palette=light] .actions button.count:enabled {background:#d2f4e9;color:#11493e;border-color:#398476;}
+:root[data-palette=light] .actions button.count strong {background:#165f56;color:white;}
+:root[data-palette=light] .actions button:disabled:not(.count) {opacity:1;background:#e2e8f0;color:#4c5c70;border-color:#bdc9d7;}
+:root[data-palette=light] .selection-window :is(.selection-summary,.selection-summary>span:last-child,.quiet) {color:var(--soft);}
+:root[data-palette=light] .selection-window .quiet:hover {color:#a61737;}
+:root[data-palette=light] .update-dashboard .update-filters button.active {color:var(--accent);border-color:var(--ring);background:var(--tint);}
+:root[data-palette=light] .preferences button[aria-pressed=true]:not(.pref-accent button) {color:var(--accent);}
+:root[data-palette=light] .preferences button.primary:enabled:hover {background:color-mix(in srgb,var(--accent) 85%,black);}

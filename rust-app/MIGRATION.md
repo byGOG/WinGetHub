@@ -44,3 +44,7 @@ Rust uygulaması main dalında rust-app altında, önceki PowerShell sürümü k
 ## WinGetHub 0.5.0
 
 Ayarlar paneli tema, vurgu rengi, kart sıklığı, simge ve yazı boyutu, animasyon, terminal ve açılış sayfası tercihlerini yerel olarak saklar. Sistem teması işletim sisteminin açık/koyu tercihine uyar. Bozuk ayarlar varsayılan değerlere döner. Görünüm sıfırlama önbelleğe ve gizli güncellemelere dokunmaz.
+
+## WinGetHub 0.5.1
+
+Aydınlık tema ve sistemin açık modunda menü başlıkları, arama ipucu, kartlar, seçim özeti ve işlem düğmeleri için karşıtlık artırıldı. Tarayıcı testi açık temada hesaplanan metin ve zemin renklerini karşılaştırır.

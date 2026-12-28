@@ -109,6 +109,28 @@ try {
    assert(prefRoot.dataset.theme===mode,"Theme preview");
  }
  find('.pref-accent [data-value="iris"]').click();
+ await new Promise(resolve=>setTimeout(resolve,230));
+ // Read actual rendered colors after theme changes, including the search placeholder.
+ const luminance=css=>{
+   const channels=css.match(/[\d.]+/g).slice(0,3).map(n=>Number(n)/255)
+    .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+   return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
+ };
+ const contrast=(fg,bg)=>{
+  const l1=luminance(fg),l2=luminance(bg);
+  return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);
+ };
+ const bg=selector=>getComputedStyle(find(selector)).backgroundColor;
+ for(const [target,surface,pseudo] of [
+  ['button[aria-label="Ayarlar"] strong','.sidebar'],
+  ['.brand .muted','.sidebar'],['.app-content p','.app-card'],
+  ['.search-box input','.search-box','::placeholder'],['.scan-note','.workspace'],
+  ['.actions .count','.actions'],['.preferences legend','.popup']
+ ]){
+  const ratio=contrast(getComputedStyle(find(target),pseudo).color,bg(surface));
+  assert(ratio>=4.5,"Low contrast "+target+" "+ratio);
+ }
+ assert(contrast(bg('.app-card'),bg('.workspace'))>1.2,"Light cards blend into workspace");
  find('.pref-density [data-value="compact"]').click();
  const iconSize=find('.preferences select[name=icons]');
  iconSize.value="large";iconSize.dispatchEvent(new Event("change"));
