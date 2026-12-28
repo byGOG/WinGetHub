@@ -102,3 +102,21 @@ test("system palette follows OS, explicit selections remain fixed",()=>{
  assert.equal(palette("system",false),"night");
  assert.equal(palette("black",true),"black");
 });
+
+import {readFileSync} from "node:fs";
+test("Windows icon includes the current application PNG and taskbar sizes",()=>{
+ const read=name=>readFileSync(new URL("../src-tauri/icons/"+name,import.meta.url));
+ const ico=read("icon.ico");
+ assert.equal(ico.readUInt16LE(2),1);
+ const sizes=new Set();
+ for(let i=0;i<ico.readUInt16LE(4);i++){
+  const entry=6+i*16;
+  const size=ico[entry]||256;
+  assert.equal(ico[entry],ico[entry+1]);
+  const start=ico.readUInt32LE(entry+12),length=ico.readUInt32LE(entry+8);
+  assert.ok(length>0&&start+length<=ico.length);
+  if(size===256)assert.deepEqual(ico.subarray(start,start+length),read("icon.png"));
+  sizes.add(size);
+ }
+ for(const size of [16,24,32,48,256])assert.ok(sizes.has(size));
+});

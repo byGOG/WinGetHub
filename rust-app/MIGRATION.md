@@ -48,3 +48,7 @@ Ayarlar paneli tema, vurgu rengi, kart sıklığı, simge ve yazı boyutu, anima
 ## WinGetHub 0.5.1
 
 Aydınlık tema ve sistemin açık modunda menü başlıkları, arama ipucu, kartlar, seçim özeti ve işlem düğmeleri için karşıtlık artırıldı. Tarayıcı testi açık temada hesaplanan metin ve zemin renklerini karşılaştırır.
+
+## WinGetHub 0.5.2
+
+Grafit zeminli, altın ok işaretli logo hem uygulamada hem Windows simgesinde kullanılıyor. Windows simgesi 16, 24, 32, 48 ve 256 piksel boyutlarını içeriyor.
