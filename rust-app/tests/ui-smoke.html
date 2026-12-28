@@ -11,9 +11,9 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   if(probe==="unknown")throw Error("timeout");
   return {success:true,stdout:"v1.30.320"};
  }
- if(command==="preview_script")return {name:args.name,origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
+ if(command==="preview_script")return {name:args.name,policy:"Restricted",origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
  if(command==="run_script"){
-  if(args.name!=="Winfetch"||args.digest!=="abc"||Object.keys(args).length!==2)throw Error("Invalid script request");
+  if(args.name!=="Winfetch"||args.digest!=="abc"||Object.keys(args).length!==3||args.admin!==(scriptRuns===0))throw Error("Invalid script request");
   scriptRuns++;return false;
  }
  if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation]}));
@@ -163,9 +163,16 @@ try {
  backdrop(find("dialog[open]"));
  assert(!scriptRuns,"Backdrop started script");
  await openScript();
+ assert(find(".script-policy").textContent.includes("Restricted")&&find(".script-policy").textContent.includes("engelleniyor"),"Missing execution policy notice");
+ find(".script-review .primary").click();
  find(".script-review .primary").click();
  await new Promise(resolve=>setTimeout(resolve,25));
  assert(scriptRuns===1&&find(".script-message").textContent.includes("başlatılmadı"),"Native denial ignored");
+ backdrop(find("dialog[open]"));
+ await openScript();
+ find('.script-review button[aria-label="PowerShell’de çalıştır"]').click();
+ await new Promise(resolve=>setTimeout(resolve,25));
+ assert(scriptRuns===2&&find(".script-message").textContent.includes("başlatılmadı"),"Normal launch changed");
  backdrop(find("dialog[open]"));
  find('nav button[aria-label="Tüm uygulamalar"]').click();
  const search=find("input[type=search]");

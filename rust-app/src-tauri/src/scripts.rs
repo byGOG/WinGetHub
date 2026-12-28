@@ -10,6 +10,7 @@ pub struct Preview {
     destination: String,
     digest: String,
     text: String,
+    policy: Option<String>,
 }
 
 static PENDING: Mutex<Option<(Instant, Preview)>> = Mutex::new(None);
@@ -61,21 +62,21 @@ fn download(name: String, origin: &str) -> Result<Preview, String> {
     review(&bytes, &destination)?;
     let digest = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect::<String>();
     let text = String::from_utf8(bytes).map_err(|_| "UTF-8 betik bekleniyor.")?;
-    Ok(Preview { name, origin: origin.into(), destination, digest, text })
+    Ok(Preview { name, origin: origin.into(), destination, digest, text, policy: policy() })
 }
 
 #[tauri::command]
-pub async fn run_script(window: tauri::WebviewWindow, name: String, digest: String) -> Result<bool, String> {
+pub async fn run_script(window: tauri::WebviewWindow, name: String, digest: String, admin: bool) -> Result<bool, String> {
     let guard = crate::packages::acquire()?;
     let preview = PENDING.lock().map_err(|_| "Önizleme kilitli.")?.take()
         .filter(|(time,p)| time.elapsed() < Duration::from_secs(600) && p.name == name && p.digest == digest)
         .ok_or("Betik önizlemesini yenileyin.")?.1;
-    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard))
+    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard, admin))
         .await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
-fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::QueueGuard) -> Result<bool, String> {
+fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::QueueGuard, admin: bool) -> Result<bool, String> {
     use std::os::windows::{fs::OpenOptionsExt, process::CommandExt};
     use std::fs::{self, OpenOptions};
     #[link(name="user32")]
@@ -84,12 +85,16 @@ fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::Queu
     }
     let handle = window.hwnd().map_err(|e| e.to_string())?;
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
-    let title = wide("WinGetHub · PowerShell onayı");
-    let warning = wide(&format!("{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
+    let title = wide(if admin { "WinGetHub · Yönetici yetkisi" } else { "WinGetHub · PowerShell onayı" });
+    let mode = if admin { "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir." } else { "PowerShell'de çalıştır" };
+    let warning = wide(&format!("{mode}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
     if unsafe { MessageBoxW(handle.0 as isize,warning.as_ptr(),title.as_ptr(),0x134) } != 6 {
         return Ok(false);
     }
     let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+    // Prevent a directory swap while the Windows consent dialog is open.
+    let dir_lock = OpenOptions::new().read(true).share_mode(3)
+        .custom_flags(0x02000000).open(dir.path()).map_err(|e| e.to_string())?;
     let path = dir.path().join("WinGetHub.ps1");
     fs::write(&path,p.text.as_bytes()).map_err(|e| e.to_string())?;
     // Preserve Windows Internet-zone policy. Fail closed if the volume cannot store it.
@@ -99,13 +104,29 @@ fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::Queu
     if fs::read(&path).map_err(|e| e.to_string())? != p.text.as_bytes() {
         return Err("Önizlenen betik değişti.".into());
     }
-    let mut child = std::process::Command::new(system_dir()?.join(r"WindowsPowerShell\v1.0\powershell.exe"))
+    if admin {
+        use std::os::windows::io::AsRawHandle;
+        use windows_sys::Win32::System::Threading::{WaitForSingleObject,GetExitCodeProcess};
+        let Some(process) = run_as_admin(handle.0 as isize, &path)? else { return Ok(false); };
+        // Stay on the blocking pool. Keep the verified file locked until the process exits.
+        let mut code = 0u32;
+        if unsafe { WaitForSingleObject(process.as_raw_handle(), u32::MAX) } != 0
+            || unsafe { GetExitCodeProcess(process.as_raw_handle(), &mut code) } == 0 {
+            return Err("PowerShell işlem sonucu alınamadı.".into());
+        }
+        if code != 0 {
+            return Err(format!("PowerShell çıkış kodu {code}. Yürütme ilkesi, imza koşulları veya betik hatası işlemi engellemiş olabilir."));
+        }
+        return Ok(true);
+    }
+    let mut child = std::process::Command::new(powershell()?)
         .args(["-NoLogo","-NoProfile","-NoExit","-File"]).arg(&path)
         .current_dir(dir.path()).creation_flags(0x10)
         .spawn().map_err(|e| format!("PowerShell başlatılamadı. {e}"))?;
     std::thread::spawn(move || {
         let _ = child.wait();
         drop(lock);
+        drop(dir_lock);
         drop(dir);
         drop(guard);
     });
@@ -115,6 +136,73 @@ fn launch(window: tauri::WebviewWindow, p: Preview, guard: crate::packages::Queu
 #[cfg(not(windows))]
 fn download(_: String, _: &str) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
 #[cfg(not(windows))]
-fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard) -> Result<bool,String> {
+fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool) -> Result<bool,String> {
     Err("Windows gerekli.".into())
+}
+
+#[cfg(windows)]
+fn powershell() -> Result<std::path::PathBuf,String> {
+    Ok(system_dir()?.join(r"WindowsPowerShell\v1.0\powershell.exe"))
+}
+
+#[cfg(windows)]
+fn policy() -> Option<String> {
+    use std::os::windows::process::CommandExt;
+    let result = std::process::Command::new(powershell().ok()?)
+        .args(["-NoLogo","-NoProfile","-NonInteractive","-Command","Get-ExecutionPolicy"])
+        .current_dir(system_dir().ok()?)
+        .creation_flags(0x08000000)
+        .output().ok()?;
+    if !result.status.success() { return None; }
+    let value = std::str::from_utf8(&result.stdout).ok()?.trim();
+    match value {
+        "Restricted" | "AllSigned" | "RemoteSigned" | "Unrestricted" | "Bypass" | "Undefined" =>
+            Some(value.into()),
+        _ => None,
+    }
+}
+
+// Only the system PowerShell executable can be elevated. No command string from IPC.
+#[cfg(windows)]
+fn run_as_admin(
+    owner: isize,
+    path: &std::path::Path,
+) -> Result<Option<std::os::windows::io::OwnedHandle>,String> {
+    use std::os::windows::{ffi::OsStrExt, io::{FromRawHandle, OwnedHandle}};
+    use windows_sys::Win32::{
+        Foundation::ERROR_CANCELLED,
+        System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED},
+        UI::Shell::{ShellExecuteExW, SHELLEXECUTEINFOW, SEE_MASK_NOCLOSEPROCESS, SEE_MASK_NOASYNC},
+    };
+
+    let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<_>>();
+    let verb = wide(std::ffi::OsStr::new("runas"));
+    let exe = wide(powershell()?.as_os_str());
+    let cwd = wide(system_dir()?.as_os_str());
+    let file = path.to_str().ok_or("Geçici dosya yolu geçersiz.")?;
+    if !path.has_root() || file.contains('"') || file.chars().any(char::is_control) {
+        return Err("Betik yolu doğrulanamadı.".into());
+    }
+    let args = wide(std::ffi::OsStr::new(&format!("-NoLogo -NoProfile -File \"{file}\"")));
+    // The buffers and owner window outlive the synchronous ShellExecuteExW call.
+    let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
+    info.cbSize = std::mem::size_of_val(&info) as u32;
+    info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+    info.hwnd = owner as _;
+    info.lpVerb = verb.as_ptr();
+    info.lpFile = exe.as_ptr();
+    info.lpParameters = args.as_ptr();
+    info.lpDirectory = cwd.as_ptr();
+    info.nShow = 1;
+    let init = unsafe { CoInitializeEx(std::ptr::null(), COINIT_APARTMENTTHREADED as u32) };
+    if init < 0 { return Err("Windows onay penceresi hazırlanamadı.".into()); }
+    let ok = unsafe { ShellExecuteExW(&mut info) };
+    let error = std::io::Error::last_os_error();
+    unsafe { CoUninitialize() };
+    if ok == 0 {
+        if error.raw_os_error() == Some(ERROR_CANCELLED as i32) { return Ok(None); }
+        return Err(format!("Yönetici olarak başlatılamadı. {error}"));
+    }
+    if info.hProcess.is_null() { return Err("PowerShell süreci izlenemedi.".into()); }
+    Ok(Some(unsafe { OwnedHandle::from_raw_handle(info.hProcess) }))
 }

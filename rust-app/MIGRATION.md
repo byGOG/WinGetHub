@@ -56,3 +56,7 @@ Grafit zeminli, altın ok işaretli logo hem uygulamada hem Windows simgesinde k
 ## WinGetHub 0.6.0
 
 Betikler tek tek incelenip onaylanır. Betik kaynağı Rust tarafında belirlenir. Katalog komut metni çalıştırılmaz. Testler gerçek betikleri başlatmaz.
+
+## WinGetHub 0.6.1
+
+PowerShell önizlemesi mevcut hesabın yürütme ilkesini gösterir. İsteğe bağlı yönetici başlatması Windows runas onayını kullanır. İşlem boyunca geçici dosya ve klasör kilitlenir. Yürütme ilkesi, internet bölgesi ve UAC ayarları korunur.

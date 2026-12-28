@@ -146,3 +146,6 @@
 .popup:has(.script-review) {width:min(820px,94vw);max-height:94vh;}
 .popup:has(.script-review) .popup-body {max-height:calc(94vh - 76px);}
 .script-review .panel-actions {flex-wrap:wrap;}
+.script-policy {margin:0;padding:10px 12px;font-size:13px;line-height:1.5;border-radius:8px;background:var(--tint);color:var(--ink);border-left:3px solid var(--accent);}
+.script-review .primary {display:inline-flex;align-items:center;gap:7px;}
+.script-review .primary svg {width:16px;height:16px;}

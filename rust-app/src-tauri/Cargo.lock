@@ -4155,11 +4155,12 @@ dependencies = [
 
 [[package]]
 name = "wingethub-desktop"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "serde",
  "sha2",
  "tempfile",
+ "windows-sys 0.61.2",
  "wingethub-core",
  "tauri",
  "tauri-build",
