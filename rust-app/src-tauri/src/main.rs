@@ -64,6 +64,7 @@ fn launch_application(app: tauri::AppHandle, name: String) -> Result<(), String>
 #[tauri::command]
 fn open_system_tool(app: tauri::AppHandle, target: SystemShortcut) -> Result<(), String> {
     match target {
+        SystemShortcut::Activation => app.opener().open_url("ms-settings:activation", None::<&str>),
         SystemShortcut::Defender => app.opener().open_url("windowsdefender:", None::<&str>),
         SystemShortcut::WinGet => app.opener().open_url(
             "https://learn.microsoft.com/windows/package-manager/winget/",

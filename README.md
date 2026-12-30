@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.3 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.4 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -52,7 +52,7 @@ Geliştirici [byGOG](https://github.com/byGOG)
 
 ## PowerShell betikleri
 
-**Betikler & Otomasyon** bölümünde **Çalıştır** seçeneği betiği Windows curl ile indirip gösterir. Kaynağı, varsa yönlendirme adresini ve içeriği incele. Yalnızca güvendiğin kod için **Yönetici olarak çalıştır** seçeneğini kullan. Her betik ayrı onay ister. Yalnızca seçilen PowerShell işlemi için yönetici yetkisi istenir. Windows izin istemini reddedersen betik başlamaz. Betikler ek kod indirebilir veya bilgisayarında kalıcı değişiklik yapabilir. Özet değeri imza değildir.
+**Betikler & Otomasyon** bölümünde **Çalıştır** seçeneği önce PowerShell ilkesini okur. Restricted durumunda veya ilke okunamadığında indirme ve çalıştırma durur. Diğer durumlarda betiği Windows curl ile indirip gösterir. Kaynağı, varsa yönlendirme adresini ve içeriği incele. Yalnızca güvendiğin kod için **Yönetici olarak çalıştır** seçeneğini kullan. Her betik ayrı onay ister. Yalnızca seçilen PowerShell işlemi için yönetici yetkisi istenir. Windows izin istemini reddedersen betik başlamaz. Betikler ek kod indirebilir veya bilgisayarında kalıcı değişiklik yapabilir. Özet değeri imza değildir.
 
 Önizleme 10 dakika boyunca tek kullanımlıktır. İnternet bölgesi işaretli dosya Windows PowerShell ile açılır. Yürütme ilkesi veya imza zorunluluğu çalıştırmayı engelleyebilir. Sonucu PowerShell penceresinde takip et ve sonraki işlem için pencereyi kapat.
 

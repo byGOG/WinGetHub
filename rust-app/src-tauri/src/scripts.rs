@@ -13,18 +13,29 @@ pub struct Preview {
     policy: Option<String>,
 }
 
+#[derive(Serialize)]
+#[serde(untagged)]
+pub enum Review {
+    Ready(Preview),
+    Blocked { name: String, policy: Option<String>, scope: Option<String> },
+}
+
 static PENDING: Mutex<Option<(Instant, Preview)>> = Mutex::new(None);
 
 #[tauri::command]
-pub async fn preview_script(name: String) -> Result<Preview, String> {
+pub async fn preview_script(name: String) -> Result<Review, String> {
     let origin = source(&name)?;
     let guard = crate::packages::acquire()?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         *PENDING.lock().map_err(|_| "Önizleme kilitli.")? = None;
-        let preview = download(name, origin)?;
+        let (policy, scope) = policy_report();
+        if !wingethub_core::scripts::can_preview(policy.as_deref()) {
+            return Ok(Review::Blocked { name, policy, scope });
+        }
+        let preview = download(name, origin, policy)?;
         *PENDING.lock().map_err(|_| "Önizleme kilitli.")? = Some((Instant::now(), preview.clone()));
-        Ok(preview)
+        Ok(Review::Ready(preview))
     }).await.map_err(|e| e.to_string())?
 }
 
@@ -40,7 +51,7 @@ fn system_dir() -> Result<std::path::PathBuf, String> {
 }
 
 #[cfg(windows)]
-fn download(name: String, origin: &str) -> Result<Preview, String> {
+fn download(name: String, origin: &str, policy: Option<String>) -> Result<Preview, String> {
     use std::os::windows::process::CommandExt;
     let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
     let path = dir.path().join("preview.txt");
@@ -62,7 +73,7 @@ fn download(name: String, origin: &str) -> Result<Preview, String> {
     review(&bytes, &destination)?;
     let digest = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect::<String>();
     let text = String::from_utf8(bytes).map_err(|_| "UTF-8 betik bekleniyor.")?;
-    Ok(Preview { name, origin: origin.into(), destination, digest, text, policy: policy() })
+    Ok(Preview { name, origin: origin.into(), destination, digest, text, policy })
 }
 
 #[tauri::command]
@@ -82,6 +93,10 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     #[link(name="user32")]
     extern "system" {
         fn MessageBoxW(owner: isize, text: *const u16, caption: *const u16, flags: u32) -> i32;
+    }
+    let (effective, _) = policy_report();
+    if !wingethub_core::scripts::can_preview(effective.as_deref()) || effective != p.policy {
+        return Err("PowerShell ilkesi değişti veya okunamadı. Betiği yeniden inceleyin.".into());
     }
     let handle = window.hwnd().map_err(|e| e.to_string())?;
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
@@ -117,16 +132,13 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     // With an interactive session the exit code describes the window, not the script.
     if keep_open && (code == 0 || code == 0xc000013a) { return Ok(true); }
     if code != 0 {
-        if p.policy.as_deref() == Some("Restricted") {
-            return Err(format!("PowerShell çıkış kodu {code}. Mevcut hesapta Restricted ilkesi .ps1 dosyalarını engelliyor. Yönetici yetkisi bu ilkeyi değiştirmez."));
-        }
         return Err(format!("PowerShell çıkış kodu {code}. Yürütme ilkesi, imza koşulları veya betik hatası işlemi engellemiş olabilir."));
     }
     Ok(true)
 }
 
 #[cfg(not(windows))]
-fn download(_: String, _: &str) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
+fn download(_: String, _: &str, _: Option<String>) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
 #[cfg(not(windows))]
 fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool) -> Result<bool,String> {
     Err("Windows gerekli.".into())
@@ -138,18 +150,28 @@ fn powershell() -> Result<std::path::PathBuf,String> {
 }
 
 #[cfg(windows)]
-fn policy() -> Option<String> {
+fn policy_report() -> (Option<String>, Option<String>) {
+    read_policy().unwrap_or_default()
+}
+
+#[cfg(not(windows))]
+fn policy_report() -> (Option<String>, Option<String>) { (None, None) }
+
+#[cfg(windows)]
+fn read_policy() -> Option<(Option<String>, Option<String>)> {
     use std::os::windows::process::CommandExt;
     let result = std::process::Command::new(powershell().ok()?)
-        .args(["-NoLogo","-NoProfile","-NonInteractive","-Command","Get-ExecutionPolicy"])
+        .args(["-NoLogo","-NoProfile","-NonInteractive","-Command","Get-ExecutionPolicy; Get-ExecutionPolicy -List | Where-Object { $_.ExecutionPolicy -ne 'Undefined' } | Select-Object -First 1 -ExpandProperty Scope"])
         .current_dir(system_dir().ok()?)
         .creation_flags(0x08000000)
         .output().ok()?;
     if !result.status.success() { return None; }
-    let value = std::str::from_utf8(&result.stdout).ok()?.trim();
+    let mut lines = std::str::from_utf8(&result.stdout).ok()?.lines().map(str::trim);
+    let value = lines.next()?;
+    let scope = lines.next().map(String::from);
     match value {
         "Restricted" | "AllSigned" | "RemoteSigned" | "Unrestricted" | "Bypass" | "Undefined" =>
-            Some(value.into()),
+            Some((Some(value.into()), scope)),
         _ => None,
     }
 }

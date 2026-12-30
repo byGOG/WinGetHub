@@ -3,6 +3,7 @@
 <script>
 const warmStart=innerWidth>1250;
 const fullScans=warmStart?1:2;
+let testPolicy="RemoteSigned",activationOpened=false;
 let probe="ready",scriptRuns=0;
 let attempts=[],scans=0,firefoxChecks=0,checks=0;
 window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=>{
@@ -11,7 +12,9 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   if(probe==="unknown")throw Error("timeout");
   return {success:true,stdout:"v1.30.320"};
  }
- if(command==="preview_script")return {name:args.name,policy:"Restricted",origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
+ if(command==="open_system_tool"&&args.target==="activation"){activationOpened=true;return;}
+ if(command==="preview_script"&&testPolicy!=="RemoteSigned")return {name:args.name,policy:testPolicy,scope:"MachinePolicy"};
+ if(command==="preview_script")return {name:args.name,policy:testPolicy,origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
  if(command==="run_script_as_admin"){
   if(!args.name||args.digest!=="abc"||Object.keys(args).length!==3||args.keepOpen!==(scriptRuns===0))throw Error("Invalid script request");
   scriptRuns++;return false;
@@ -162,8 +165,22 @@ try {
  assert(find(".script-code").textContent.includes("<b>")&&!find(".script-code b")&&!scriptRuns,"Script preview");
  backdrop(find("dialog[open]"));
  assert(!scriptRuns,"Backdrop started script");
+ testPolicy="Restricted";
  await openScript();
  assert(find(".script-policy").textContent.includes("Restricted")&&find(".script-policy").textContent.includes("engelleniyor"),"Missing execution policy notice");
+ assert(!find(".script-review .primary")&&!find(".script-code")&&!scriptRuns,"Restricted launch available");
+ backdrop(find("dialog[open]"));
+ find('button[aria-label="Microsoft Activation Scripts PowerShell betiğini incele"]').click();
+ await new Promise(resolve=>setTimeout(resolve,25));
+ find(".script-review .primary").click();
+ assert(activationOpened&&!scriptRuns,"Missing settings link");
+ backdrop(find("dialog[open]"));
+ testPolicy=null;
+ await openScript();
+ assert(!find(".script-review .primary")&&!scriptRuns,"Unknown policy allowed");
+ testPolicy="RemoteSigned";
+ find(".retry-policy").click();
+ await new Promise(resolve=>setTimeout(resolve,25));
  find(".script-review .primary").click();
  find(".script-review .primary").click();
  await new Promise(resolve=>setTimeout(resolve,25));

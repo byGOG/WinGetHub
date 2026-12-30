@@ -58,9 +58,23 @@ pub fn file_arguments(file: &str, keep_open: bool) -> Result<String, String> {
     Ok(format!("-NoLogo -NoProfile{wait} -File \"{file}\""))
 }
 
+pub fn can_preview(policy: Option<&str>) -> bool {
+    matches!(policy, Some("RemoteSigned" | "AllSigned" | "Unrestricted" | "Bypass"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preflight_requires_a_known_policy_and_blocks_restricted() {
+        for policy in [None, Some("Undefined"), Some("Restricted"), Some("unexpected")] {
+            assert!(!can_preview(policy));
+        }
+        for value in ["AllSigned", "RemoteSigned", "Unrestricted", "Bypass"] {
+            assert!(can_preview(Some(value)));
+        }
+    }
 
     #[test]
     fn terminal_mode_keeps_file_execution_and_quotes_paths() {

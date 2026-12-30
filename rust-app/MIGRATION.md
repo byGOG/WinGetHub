@@ -68,3 +68,7 @@ Tüm katalog betikleri için tek başlatma yolu yönetici onayıdır. Onay iptal
 ## WinGetHub 0.6.3
 
 PowerShell önizlemesinde terminali açık tutma seçeneği varsayılan olarak açıktır. Etkileşimli pencerenin kapanışı betiğin başarılı olduğunu kanıtlamaz. Dosya üzerinden çalıştırma ve Windows yürütme ilkesi korunur.
+
+## WinGetHub 0.6.4
+
+PowerShell ilkesi indirmeden ve yönetici onayından önce denetlenir. Restricted veya okunamayan ilke işlemi durdurur. Windows etkinleştirme ayarları ayrı bir kısayoldan açılır.

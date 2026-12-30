@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.3
+# WinGetHub 0.6.4
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 

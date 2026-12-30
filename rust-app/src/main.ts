@@ -213,8 +213,8 @@ function diagnostics(text:string){return el("p",text,"panel-note");}
 
 function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları veya önizlemeyi kapat"));}
 function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=String(e);}
-async function openTool(target:"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
-type ScriptPreview={policy:string|null;name:string;origin:string;destination:string;digest:string;text:string};
+async function openTool(target:"activation"|"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
+type ScriptPreview={scope?:string|null;policy:string|null;name:string;origin:string;destination:string;digest:string;text:string};
 function scriptButton(a:Entry){
  const b=button("Çalıştır",a.Name+" PowerShell betiğini incele",()=>void previewScript(a),"script-launch");
  b.prepend(glyph("shield"));
@@ -225,17 +225,35 @@ async function previewScript(a:Entry){
  if(drawer.open)drawer.close();
  const body=el("section","","script-review");
  const hero=panelHero(">_",a.Name,a.Description);
- const message=el("p","Betik önizleme için indiriliyor…","script-message");
+ const message=el("p","PowerShell ilkesi kontrol ediliyor…","script-message");
  message.setAttribute("role","status");
  const close=button("Vazgeç","Betik penceresini kapat",()=>popup.close());
  body.append(hero,message,panelActions(close));
- systemPopup("PowerShell · Yönetici onayı",body);
+ systemPopup("PowerShell · Betik denetimi",body);
  popupBody.scrollTop=0;
  const current=()=>popup.open&&body.isConnected;
  try{
   const p=await invoke<ScriptPreview>("preview_script",{name:a.Name});
   if(!current())return;
   if(p.name!==a.Name)throw Error("Betik adı eşleşmedi.");
+  if(!p.policy||p.policy==="Undefined"||p.policy==="Restricted"){
+   const scopes:Record<string,string>={MachinePolicy:"Bilgisayar grup ilkesi",UserPolicy:"Kullanıcı grup ilkesi",Process:"PowerShell oturumu",CurrentUser:"Geçerli kullanıcı",LocalMachine:"Bilgisayar"};
+   const managed=p.scope==="MachinePolicy"||p.scope==="UserPolicy";
+   const notice=el("p",p.policy==="Restricted"?"Restricted · Bu hesapta .ps1 dosyaları engelleniyor. Yönetici izni bu kuralı değiştirmez.":"PowerShell yürütme ilkesi doğrulanamadı.","script-policy");
+   const reason=el("strong",p.scope&&scopes[p.scope]?scopes[p.scope]:"Etkin ilke kaynağı belirlenemedi");
+   message.textContent="Betik indirilmedi. "+(managed?"Bu ayarı değiştirmek için sistem yöneticinize başvurun.":"PowerShell’de Get-ExecutionPolicy -List komutuyla ayarları inceleyebilirsin. Bu komut değişiklik yapmaz.");
+   close.textContent="Kapat";
+   const retry=button("Yeniden kontrol et","PowerShell ilkesini yeniden kontrol et",()=>{popup.close();void previewScript(a);},"retry-policy");
+   const actions=panelActions(close,retry);
+   body.replaceChildren(hero,notice,reason,message);
+   if(a.Name==="Microsoft Activation Scripts"){
+    body.append(el("p","Windows lisansını kontrol etmek veya ürün anahtarı girmek için Etkinleştirme ayarlarını açabilirsin."));
+    actions.append(button("Windows Etkinleştirme ayarlarını aç","Windows Etkinleştirme ayarlarını aç",()=>openTool("activation"),"primary"));
+   }
+   body.append(actions);
+   close.focus({preventScroll:true});
+   return;
+  }
   const info=el("dl","","script-info");
   for(const [label,value] of [["Kaynak",p.origin],["İndirilen adres",p.destination],["SHA-256",p.digest]]){
    if(label==="İndirilen adres"&&value===p.origin)continue;
@@ -245,7 +263,6 @@ async function previewScript(a:Entry){
   code.tabIndex=0;code.setAttribute("aria-label","İndirilen betiğin içeriği");
   const policy=el("p","","script-policy");
   const notes:Record<string,string>={
-   Restricted:"Bu hesapta .ps1 dosyaları engelleniyor. Terminale girilen komutlar çalışsa bile WinGetHub’ın indirdiği dosya engellenebilir. Yönetici yetkisi bu ilkeyi değiştirmez.",
    AllSigned:"Betik için güvenilir bir yayıncının imzası gerekir.",
    RemoteSigned:"İnternetten gelen imzasız betikler engellenebilir."
   };
@@ -289,7 +306,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.3","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.4","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
