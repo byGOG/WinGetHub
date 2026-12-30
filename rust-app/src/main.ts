@@ -1,6 +1,8 @@
 import { terminalWriter } from "./terminal";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import "./style.css";
+import "./appearance.css";
+import {appearancePanel,prefs} from "./appearance";
 import { logoPaths } from "./generated/logo-paths";
 import { glyph, type IconName } from "./icons";
 import { hiddenVersion, readSnapshot, type Snapshot, cachedResult, updateSummary, type CachedLookup, installedVersionKnown, updateKind, searchMatch } from "./package-status";
@@ -20,7 +22,7 @@ const symbols:Record<string,IconName>={"▶":"play","ⓘ":"info","↗":"external
 if(symbols[text])b.replaceChildren(glyph(symbols[text]));
 return b;}
 const root=document.querySelector<HTMLDivElement>("#app")!;
-let catalog:Catalog|null=null, inventory:Inventory|null=null, scanning=false, category="", updatesView=false;
+let catalog:Catalog|null=null, inventory:Inventory|null=null, scanning=false, category="", updatesView=prefs.start==="updates";
 const installSelection=new Set<string>();
 const updateSelection=new Set<string>();
 let selected=installSelection;
@@ -209,23 +211,26 @@ function refreshFromPopup(){popup.close();void scan();}
 function statusList(...rows:HTMLElement[]){const list=el("div","","status-list");list.append(...rows);return list;}
 function diagnostics(text:string){return el("p",text,"panel-note");}
 
-function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları veya önizlemeyi kapat"));}
+function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları veya önizlemeyi kapat"));}
 function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=String(e);}
 async function openTool(target:"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
 async function openSite(a:Entry){try{await invoke("open_website",{name:a.Name});}catch(e){showError(e);}}
 async function launch(a:Entry){try{await invoke("launch_application",{name:a.Name});}catch(e){showError(e);}}
+function showSettings(){
+ openPopup("Ayarlar",appearancePanel(()=>popup.close()));
+}
 function showAbout(){
  const hero=panelHero("","WinGetHub","byGOG · Uygulama merkezi");
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.4.0","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.5.2","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
 }
 function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
- const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Güncelleme Merkezi":"refresh","Microsoft Defender":"shield","UAC Ayarları":"settings","Hakkında":"info","WinGet":"terminal"};
+ const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Güncelleme Merkezi":"refresh","Microsoft Defender":"shield","UAC Ayarları":"settings","Ayarlar":"settings","Hakkında":"info","WinGet":"terminal"};
  const mark=el("span","","side-icon");mark.append(glyph(types[label]??"info"));b.append(mark,text,el("span","›","muted"));
  if(label==="Güncelleme Merkezi")b.classList.toggle("active",updatesView);
  return b;
@@ -235,6 +240,7 @@ function renderTools(){
  sideButton("Güncelleme Merkezi",inventory?updateText():"Tarama bekleniyor","↻",()=>{updatesView=true;search.value="";updateFilter="all";renderNav();render();grid.scrollTop=0;},"gold"),
  sideButton("Microsoft Defender","Windows Güvenliği'ni aç","◈",()=>openTool("defender")),
  sideButton("UAC Ayarları","Windows ayarlarını aç","◉",()=>openTool("uac")),
+ sideButton("Ayarlar","Görünüm ve kişiselleştirme","",showSettings),
  sideButton("Hakkında","WinGetHub · byGOG","ⓘ",showAbout),
  wingetButton());
 }
@@ -811,5 +817,5 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[]){
  }
 }
 search.oninput=()=>{filter="all";render();grid.scrollTop=0;};
-document.addEventListener("keydown",e=>{if(e.key==="F5"){e.preventDefault();void scan();}else if(e.key==="F1"){e.preventDefault();showHelp();}else if(e.ctrlKey&&e.key.toLowerCase()==="f"){e.preventDefault();search.focus();}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key===","&&!popup.open&&!drawer.open){e.preventDefault();showSettings();}else if(e.key==="F5"){e.preventDefault();void scan();}else if(e.key==="F1"){e.preventDefault();showHelp();}else if(e.ctrlKey&&e.key.toLowerCase()==="f"){e.preventDefault();search.focus();}});
 invoke<Catalog>("catalog").then(data=>{catalog=data;category="";renderNav();if(!restoreInventory(data)){render();void scan(false);}}).catch(showError);
