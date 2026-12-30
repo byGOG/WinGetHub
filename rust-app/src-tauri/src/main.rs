@@ -89,6 +89,7 @@ fn main() {
             packages::stop_packages,
             scripts::preview_script,
             scripts::run_reviewed_script,
+            scripts::run_catalog_script,
             read_winget,
             open_website,
             scan_system,
