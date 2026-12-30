@@ -76,3 +76,5 @@ PowerShell ilkesi indirmeden ve yönetici onayından önce denetlenir. Restricte
 ## WinGetHub 0.6.5
 
 İlke bilgisi uyarı olarak gösterilir. Mevcut yetki ve yönetici seçeneklerinde aynı doğrulanmış dosya Windows PowerShell’e iletilir. Windows ilkeleri, internet bölgesi ve kullanıcı onayı korunur.
+
+Betik metni Windows PowerShell 5.1’in kod sayfasından bağımsız okunması için UTF-8 BOM ile geçici dosyaya yazılır. Önizleme ve SHA-256 indirilen özgün içeriğe aittir.

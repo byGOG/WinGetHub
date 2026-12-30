@@ -57,3 +57,5 @@ Geliştirici [byGOG](https://github.com/byGOG)
 Önizleme 10 dakika boyunca tek kullanımlıktır. İnternet bölgesi işaretli dosya Windows PowerShell ile açılır. Yürütme ilkesi veya imza zorunluluğu çalıştırmayı engelleyebilir. Sonucu PowerShell penceresinde takip et ve sonraki işlem için pencereyi kapat.
 
 Önizlemede mevcut hesabın yürütme ilkesi gösterilir. **Restricted** betik dosyalarını engeller. Yönetici olarak çalıştırmak bu ilkeyi değiştirmez. **Terminali açık tut** seçeneği hataları okumak için varsayılan olarak açıktır. İşin bittiğinde yönetici terminalini kapat. Pencere kapanana kadar başka bir betik veya paket işlemi başlatılamaz. Otomatik kapanış ve işlem çıkış kodu için bu seçeneği kapatabilirsin.
+
+İndirilen UTF-8 metin, Windows PowerShell 5.1'in doğru çözümlemesi için BOM ile geçici dosyaya yazılır. Önizlemedeki SHA-256 indirilen özgün dosyanın özetidir.

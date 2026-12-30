@@ -102,12 +102,13 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     let _dir_lock = OpenOptions::new().read(true).share_mode(3)
         .custom_flags(0x02000000).open(dir.path()).map_err(|e| e.to_string())?;
     let path = dir.path().join("WinGetHub.ps1");
-    fs::write(&path,p.text.as_bytes()).map_err(|e| e.to_string())?;
+    let encoded = wingethub_core::scripts::powershell_bytes(&p.text);
+    fs::write(&path,&encoded).map_err(|e| e.to_string())?;
     // Preserve Windows Internet-zone policy. Fail closed if the volume cannot store it.
     fs::write(dir.path().join("WinGetHub.ps1:Zone.Identifier"),b"[ZoneTransfer]\r\nZoneId=3\r\n")
         .map_err(|e| format!("İnternet bölgesi işaretlenemedi. {e}"))?;
     let _lock = OpenOptions::new().read(true).share_mode(1).open(&path).map_err(|e| e.to_string())?;
-    if fs::read(&path).map_err(|e| e.to_string())? != p.text.as_bytes() {
+    if fs::read(&path).map_err(|e| e.to_string())? != encoded {
         return Err("Önizlenen betik değişti.".into());
     }
     use std::os::windows::io::AsRawHandle;
