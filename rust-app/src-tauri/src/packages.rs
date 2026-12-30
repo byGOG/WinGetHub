@@ -6,7 +6,7 @@ const ACTIVE: u8 = 1;
 const STOP: u8 = 2;
 static STATE: AtomicU8 = AtomicU8::new(IDLE);
 
-struct QueueGuard;
+pub(crate) struct QueueGuard;
 impl Drop for QueueGuard {
     fn drop(&mut self) { STATE.store(IDLE, SeqCst); }
 }
@@ -61,13 +61,17 @@ pub async fn execute_packages(
     progress: tauri::ipc::Channel<usize>,
     output: tauri::ipc::Channel<String>,
 ) -> Result<Vec<Outcome>, String> {
-    STATE.compare_exchange(IDLE, ACTIVE, SeqCst, SeqCst)
-        .map_err(|_| "Başka bir paket işlemi devam ediyor.".to_string())?;
-    let guard = QueueGuard;
+    let guard = acquire()?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         execute(&names, operation, |plans| confirm(&window, plans, operation),
             |index| STATE.load(SeqCst) == ACTIVE && progress.send(index).is_ok(),
             |chunk| { let _ = output.send(chunk); })
     }).await.map_err(|e| e.to_string())?
+}
+
+pub(crate) fn acquire() -> Result<QueueGuard, String> {
+    STATE.compare_exchange(IDLE, ACTIVE, SeqCst, SeqCst)
+        .map_err(|_| "Başka bir işlem devam ediyor.".to_string())?;
+    Ok(QueueGuard)
 }

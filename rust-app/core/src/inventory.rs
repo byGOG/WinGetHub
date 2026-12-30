@@ -307,6 +307,7 @@ pub fn package_details(name: &str) -> Result<ReadResult, String> {
 #[serde(rename_all = "snake_case")]
 pub enum SystemShortcut {
     Defender,
+    Activation,
     Uac,
     Cache,
     #[serde(rename = "winget", alias = "win_get")]

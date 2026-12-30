@@ -135,3 +135,20 @@
 :root[data-palette=light] .preferences button[aria-pressed=true]:not(.pref-accent button) {color:var(--accent);}
 :root[data-palette=light] .preferences button.primary:enabled:hover {background:color-mix(in srgb,var(--accent) 85%,black);}
 :root.switching-palette * {transition:none!important;}
+:root .script-launch {display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;padding:6px 9px;color:var(--accent);background:var(--tint);border-color:var(--ring);}
+:root .script-launch:hover {color:var(--on-accent);background:var(--accent);}
+.script-review {display:grid;gap:12px;min-width:0;}
+.script-info {display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;margin:0;font-size:12px;}
+.script-info dt {color:var(--soft);}
+.script-info dd {margin:0;overflow-wrap:anywhere;user-select:text;}
+.script-message {font-size:13px;line-height:1.5;overflow-wrap:anywhere;margin:0;}
+.script-code {background:#0a121d;color:#d3e8fc;max-height:26vh;overflow:auto;white-space:pre;user-select:text;font:12px/1.6 Consolas,monospace;margin:0;padding:12px;tab-size:4;}
+.popup:has(.script-review) {width:min(820px,94vw);max-height:94vh;}
+.popup:has(.script-review) .popup-body {max-height:calc(94vh - 76px);}
+.script-review .panel-actions {flex-wrap:wrap;}
+.script-policy {margin:0;padding:10px 12px;font-size:13px;line-height:1.5;border-radius:8px;background:var(--tint);color:var(--ink);border-left:3px solid var(--accent);}
+.script-review .primary {display:inline-flex;align-items:center;gap:7px;}
+.script-review .primary svg {width:16px;height:16px;}
+.terminal-choice {display:grid;grid-template-columns:20px 1fr;align-items:center;gap:4px 8px;cursor:pointer;font-size:13px;}
+.terminal-choice input {width:17px;height:17px;margin:0;accent-color:var(--accent);}
+.terminal-choice small {grid-column:2;color:var(--soft);font-size:12px;line-height:1.45;}

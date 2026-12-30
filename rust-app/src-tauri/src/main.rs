@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod packages;
+mod scripts;
 use wingethub_core::inventory::{self, Inventory, SystemShortcut};
 use wingethub_core::{Catalog, Operation, Plan, ReadOperation, ReadResult};
 use tauri_plugin_opener::OpenerExt;
@@ -63,6 +64,7 @@ fn launch_application(app: tauri::AppHandle, name: String) -> Result<(), String>
 #[tauri::command]
 fn open_system_tool(app: tauri::AppHandle, target: SystemShortcut) -> Result<(), String> {
     match target {
+        SystemShortcut::Activation => app.opener().open_url("ms-settings:activation", None::<&str>),
         SystemShortcut::Defender => app.opener().open_url("windowsdefender:", None::<&str>),
         SystemShortcut::WinGet => app.opener().open_url(
             "https://learn.microsoft.com/windows/package-manager/winget/",
@@ -85,6 +87,8 @@ fn main() {
             plan_packages,
             packages::execute_packages,
             packages::stop_packages,
+            scripts::preview_script,
+            scripts::run_reviewed_script,
             read_winget,
             open_website,
             scan_system,
