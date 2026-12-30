@@ -13,7 +13,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
  }
  if(command==="preview_script")return {name:args.name,policy:"Restricted",origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
  if(command==="run_script_as_admin"){
-  if(!args.name||args.digest!=="abc"||Object.keys(args).length!==2)throw Error("Invalid script request");
+  if(!args.name||args.digest!=="abc"||Object.keys(args).length!==3||args.keepOpen!==(scriptRuns===0))throw Error("Invalid script request");
   scriptRuns++;return false;
  }
  if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation]}));
@@ -178,6 +178,14 @@ try {
   backdrop(find("dialog[open]"));
  }
  assert(scriptRuns===1,"Preview started a script");
+ await openScript();
+ const keep=find(".script-review .terminal-choice input");
+ assert(keep.checked,"Terminal should stay open by default");
+ keep.click();
+ find(".script-review .primary").click();
+ await new Promise(resolve=>setTimeout(resolve,25));
+ assert(scriptRuns===2,"Automatic close mode ignored");
+ backdrop(find("dialog[open]"));
  find('nav button[aria-label="Tüm uygulamalar"]').click();
  const search=find("input[type=search]");
  search.value="Mozilla Firefox";search.dispatchEvent(new Event("input"));

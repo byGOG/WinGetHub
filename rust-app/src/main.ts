@@ -245,21 +245,26 @@ async function previewScript(a:Entry){
   code.tabIndex=0;code.setAttribute("aria-label","İndirilen betiğin içeriği");
   const policy=el("p","","script-policy");
   const notes:Record<string,string>={
-   Restricted:"Bu hesapta .ps1 dosyaları engelleniyor. Yönetici yetkisi tek başına bu ilkeyi değiştirmez.",
+   Restricted:"Bu hesapta .ps1 dosyaları engelleniyor. Terminale girilen komutlar çalışsa bile WinGetHub’ın indirdiği dosya engellenebilir. Yönetici yetkisi bu ilkeyi değiştirmez.",
    AllSigned:"Betik için güvenilir bir yayıncının imzası gerekir.",
    RemoteSigned:"İnternetten gelen imzasız betikler engellenebilir."
   };
   policy.textContent="Yürütme ilkesi · "+(p.policy??"Okunamadı")+" — "+(notes[p.policy??""]??"Yönetici oturumunda farklı kurallar geçerli olabilir.");
   message.textContent="Yönetici yetkisi bu betiğin tüm bilgisayarı değiştirmesine izin verir. Betik ek kod indirebilir. SHA-256 yayıncıyı doğrulamaz.";
+  const keepLabel=el("label","","terminal-choice");
+  const keep=el("input");keep.type="checkbox";keep.checked=true;
+  const help=el("small","Hataları okumak için yönetici penceresi açık kalır. Sonraki işlemden önce pencereyi kapat.");
+  keepLabel.append(keep,el("strong","Terminali açık tut"),help);
   const elevated=button("Yönetici olarak çalıştır","Yönetici olarak çalıştır",async()=>{
    if(!current()||elevated.disabled)return;
-   elevated.disabled=true;
+   const keepOpen=keep.checked;
+   elevated.disabled=keep.disabled=true;
    close.textContent="Gizle";
-   message.textContent="Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
+   message.textContent=keepOpen?"Windows onayından sonra çıktıyı PowerShell penceresinde incele. İşin bitince yönetici penceresini kapat. Gizle düğmesi işlemi durdurmaz.":"Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
    let result:string;
    try{
-    const started=await invoke<boolean>("run_script_as_admin",{name:p.name,digest:p.digest});
-    result=!started?"İptal edildi. Betik başlatılmadı.":"Yönetici PowerShell işlemi sona erdi. Çıkış kodu 0.";
+    const started=await invoke<boolean>("run_script_as_admin",{name:p.name,digest:p.digest,keepOpen});
+    result=!started?"İptal edildi. Betik başlatılmadı.":keepOpen?"PowerShell penceresi kapandı. Betiğin sonucu terminaldeki çıktıda gösterilir.":"Yönetici PowerShell işlemi sona erdi. Çıkış kodu 0.";
    }catch(e){result=String(e);}
    if(!current()){showError(result);return;}
    message.textContent=result;
@@ -268,7 +273,7 @@ async function previewScript(a:Entry){
    close.focus();
   },"primary");
   elevated.prepend(glyph("shield"));
-  body.replaceChildren(hero,info,code,policy,message,panelActions(close,elevated));
+  body.replaceChildren(hero,info,code,policy,message,keepLabel,panelActions(close,elevated));
   close.focus({preventScroll:true});
  }catch(e){
   if(current()){message.textContent=String(e);close.textContent="Kapat";}
@@ -284,7 +289,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.2","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.3","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));

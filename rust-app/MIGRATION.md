@@ -64,3 +64,7 @@ PowerShell önizlemesi mevcut hesabın yürütme ilkesini gösterir. İsteğe ba
 ## WinGetHub 0.6.2
 
 Tüm katalog betikleri için tek başlatma yolu yönetici onayıdır. Onay iptal edilirse başka bir başlatma denenmez. WinGetHub ayrıcalık yükseltmez ve PowerShell yürütme ilkesini değiştirmez.
+
+## WinGetHub 0.6.3
+
+PowerShell önizlemesinde terminali açık tutma seçeneği varsayılan olarak açıktır. Etkileşimli pencerenin kapanışı betiğin başarılı olduğunu kanıtlamaz. Dosya üzerinden çalıştırma ve Windows yürütme ilkesi korunur.

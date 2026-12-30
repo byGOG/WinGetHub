@@ -149,3 +149,6 @@
 .script-policy {margin:0;padding:10px 12px;font-size:13px;line-height:1.5;border-radius:8px;background:var(--tint);color:var(--ink);border-left:3px solid var(--accent);}
 .script-review .primary {display:inline-flex;align-items:center;gap:7px;}
 .script-review .primary svg {width:16px;height:16px;}
+.terminal-choice {display:grid;grid-template-columns:20px 1fr;align-items:center;gap:4px 8px;cursor:pointer;font-size:13px;}
+.terminal-choice input {width:17px;height:17px;margin:0;accent-color:var(--accent);}
+.terminal-choice small {grid-column:2;color:var(--soft);font-size:12px;line-height:1.45;}

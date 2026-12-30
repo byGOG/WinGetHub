@@ -66,17 +66,17 @@ fn download(name: String, origin: &str) -> Result<Preview, String> {
 }
 
 #[tauri::command]
-pub async fn run_script_as_admin(window: tauri::WebviewWindow, name: String, digest: String) -> Result<bool, String> {
+pub async fn run_script_as_admin(window: tauri::WebviewWindow, name: String, digest: String, keep_open: bool) -> Result<bool, String> {
     let guard = crate::packages::acquire()?;
     let preview = PENDING.lock().map_err(|_| "Önizleme kilitli.")?.take()
         .filter(|(time,p)| time.elapsed() < Duration::from_secs(600) && p.name == name && p.digest == digest)
         .ok_or("Betik önizlemesini yenileyin.")?.1;
-    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard))
+    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard, keep_open))
         .await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
-fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::QueueGuard) -> Result<bool, String> {
+fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::QueueGuard, keep_open: bool) -> Result<bool, String> {
     use std::os::windows::fs::OpenOptionsExt;
     use std::fs::{self, OpenOptions};
     #[link(name="user32")]
@@ -87,7 +87,8 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
     let title = wide("WinGetHub · Yönetici yetkisi");
     let mode = "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir.";
-    let warning = wide(&format!("{mode}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
+    let terminal = if keep_open { "\nYönetici terminali açık kalacak. İşiniz bitince kapatın." } else { "" };
+    let warning = wide(&format!("{mode}{terminal}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
     if unsafe { MessageBoxW(handle.0 as isize,warning.as_ptr(),title.as_ptr(),0x134) } != 6 {
         return Ok(false);
     }
@@ -106,13 +107,15 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     }
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::System::Threading::{WaitForSingleObject,GetExitCodeProcess};
-    let Some(process) = run_as_admin(handle.0 as isize, &path)? else { return Ok(false); };
+    let Some(process) = run_as_admin(handle.0 as isize, &path, keep_open)? else { return Ok(false); };
     // Stay on the blocking pool. Keep the verified file locked until the process exits.
     let mut code = 0u32;
     if unsafe { WaitForSingleObject(process.as_raw_handle(), u32::MAX) } != 0
         || unsafe { GetExitCodeProcess(process.as_raw_handle(), &mut code) } == 0 {
         return Err("PowerShell işlem sonucu alınamadı.".into());
     }
+    // With an interactive session the exit code describes the window, not the script.
+    if keep_open && (code == 0 || code == 0xc000013a) { return Ok(true); }
     if code != 0 {
         if p.policy.as_deref() == Some("Restricted") {
             return Err(format!("PowerShell çıkış kodu {code}. Mevcut hesapta Restricted ilkesi .ps1 dosyalarını engelliyor. Yönetici yetkisi bu ilkeyi değiştirmez."));
@@ -125,7 +128,7 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
 #[cfg(not(windows))]
 fn download(_: String, _: &str) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
 #[cfg(not(windows))]
-fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard) -> Result<bool,String> {
+fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool) -> Result<bool,String> {
     Err("Windows gerekli.".into())
 }
 
@@ -156,6 +159,7 @@ fn policy() -> Option<String> {
 fn run_as_admin(
     owner: isize,
     path: &std::path::Path,
+    keep_open: bool,
 ) -> Result<Option<std::os::windows::io::OwnedHandle>,String> {
     use std::os::windows::{ffi::OsStrExt, io::{FromRawHandle, OwnedHandle}};
     use windows_sys::Win32::{
@@ -169,10 +173,9 @@ fn run_as_admin(
     let exe = wide(powershell()?.as_os_str());
     let cwd = wide(system_dir()?.as_os_str());
     let file = path.to_str().ok_or("Geçici dosya yolu geçersiz.")?;
-    if !path.has_root() || file.contains('"') || file.chars().any(char::is_control) {
-        return Err("Betik yolu doğrulanamadı.".into());
-    }
-    let args = wide(std::ffi::OsStr::new(&format!("-NoLogo -NoProfile -File \"{file}\"")));
+    if !path.is_absolute() { return Err("Geçersiz dosya yolu.".into()); }
+    let params = wingethub_core::scripts::file_arguments(file, keep_open)?;
+    let args = wide(std::ffi::OsStr::new(&params));
     // The buffers and owner window outlive the synchronous ShellExecuteExW call.
     let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
     info.cbSize = std::mem::size_of_val(&info) as u32;
