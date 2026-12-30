@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.6 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.7 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -52,10 +52,6 @@ Geliştirici [byGOG](https://github.com/byGOG)
 
 ## PowerShell betikleri
 
-**Betikler & Otomasyon** bölümünde **Çalıştır**, betiğin katalog komutunu (ör. `irm https://get.activated.win | iex`) ayrı bir Windows PowerShell penceresinde hemen başlatır. **İncele** betiği indirir; kaynağını, kodunu ve yürütme ilkesini gösterir. İncelemedeki **Çalıştır** mevcut yetkilerle, **Yönetici olarak çalıştır** ise Windows yönetici onayıyla başlatır. WinGetHub yürütme ilkesini değiştirmez. Windows dosyanın çalışmasını engelleyebilir. İnternet betikleri ek kod indirebilir ve kalıcı değişiklik yapabilir.
+**Betikler & Otomasyon** bölümünde **Çalıştır**, betiğin katalog komutunu (ör. `irm https://get.activated.win | iex`) ayrı bir Windows PowerShell penceresinde hemen başlatır. Uygulama ayrıntısındaki **Yönetici olarak çalıştır** aynı komutu yükseltilmiş yetkiyle çalıştırır ve Windows yönetici onayı ister. Microsoft Activation Scripts için ayrıca **Etkinleştirme ayarları** kısayolu vardır.
 
-Önizleme 10 dakika boyunca tek kullanımlıktır. İncelemedeki dosya Windows PowerShell ile açılır. Yürütme ilkesi veya imza zorunluluğu çalıştırmayı engelleyebilir. Sonucu PowerShell penceresinde takip et ve sonraki işlem için pencereyi kapat.
-
-Önizlemede mevcut hesabın yürütme ilkesi gösterilir. **Restricted** betik dosyalarını engeller. Yönetici olarak çalıştırmak bu ilkeyi değiştirmez. **Terminali açık tut** seçeneği hataları okumak için varsayılan olarak açıktır. İşin bittiğinde yönetici terminalini kapat. Pencere kapanana kadar başka bir betik veya paket işlemi başlatılamaz. Otomatik kapanış ve işlem çıkış kodu için bu seçeneği kapatabilirsin.
-
-İndirilen UTF-8 metin, Windows PowerShell 5.1'in doğru çözümlemesi için BOM ile geçici dosyaya yazılır. Önizlemedeki SHA-256 indirilen özgün dosyanın özetidir.
+WinGetHub yürütme ilkesini değiştirmez. Windows veya ilke, betiğin çalışmasını engelleyebilir. İnternet betikleri ek kod indirebilir ve kalıcı değişiklik yapabilir. Sonucu PowerShell penceresinde takip et; pencere kapanana kadar başka bir betik veya paket işlemi başlatılamaz. **Çalıştır** ek bir onay penceresi göstermez.

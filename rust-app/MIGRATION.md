@@ -82,3 +82,7 @@ Betik metni Windows PowerShell 5.1’in kod sayfasından bağımsız okunması i
 ## WinGetHub 0.6.6
 
 **Çalıştır** katalogdaki PowerShell komutunu (`irm https://... | iex`) ayrı bir Windows PowerShell penceresinde doğrudan başlatır. Komut metni Rust tarafında gömülü katalogdan seçilir; IPC’den komut veya URL alınmaz. **İncele** önizleme, yönetici seçeneği ve terminali açık tut tercihini korur. Önizlemeden başlatmada ek Windows onay kutusu kaldırılmıştır; yönetici başlatma UAC onayını kullanır. Doğrudan komut çalıştırma gerçek katalogla test edilir ancak geliştirme sırasında çalıştırılmaz.
+
+## WinGetHub 0.6.7
+
+Arayüzdeki **İncele** düğmesi ve betik önizleme diyaloğu kaldırıldı. PowerShell kaydındaki **Çalıştır** katalog komutunu doğrudan başlatır; **Yönetici olarak çalıştır** ayrıntı panelinde UAC onayıyla aynı komutu çalıştırır. Microsoft Activation Scripts için Windows Etkinleştirme ayarları kısayolu ayrıntı panelinde korunur. Önizleme arka uç komutları ileride kullanılmak üzere kayıtlı kalır.
