@@ -79,22 +79,22 @@ pub async fn run_reviewed_script(window: tauri::WebviewWindow, name: String, dig
 }
 
 #[tauri::command]
-pub async fn run_catalog_script(window: tauri::WebviewWindow, name: String) -> Result<bool, String> {
+pub async fn run_catalog_script(window: tauri::WebviewWindow, name: String, elevated: bool) -> Result<bool, String> {
     let params = command_arguments(&command(&name)?, true)?;
     let guard = crate::packages::acquire()?;
-    tauri::async_runtime::spawn_blocking(move || launch_command(window, params, guard))
+    tauri::async_runtime::spawn_blocking(move || launch_command(window, params, guard, elevated))
         .await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
-fn launch_command(window: tauri::WebviewWindow, params: String, _guard: crate::packages::QueueGuard) -> Result<bool, String> {
+fn launch_command(window: tauri::WebviewWindow, params: String, _guard: crate::packages::QueueGuard, elevated: bool) -> Result<bool, String> {
     let handle = window.hwnd().map_err(|e| e.to_string())?;
-    let Some(process) = start_powershell_args(handle.0 as isize, &params, false)? else { return Ok(false); };
+    let Some(process) = start_powershell_args(handle.0 as isize, &params, elevated)? else { return Ok(false); };
     wait_result(process, true)
 }
 
 #[cfg(not(windows))]
-fn launch_command(_: tauri::WebviewWindow, _: String, _: crate::packages::QueueGuard) -> Result<bool, String> {
+fn launch_command(_: tauri::WebviewWindow, _: String, _: crate::packages::QueueGuard, _: bool) -> Result<bool, String> {
     Err("Windows gerekli.".into())
 }
 
