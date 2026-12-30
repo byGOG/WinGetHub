@@ -130,6 +130,23 @@ try {
   assert(ratio>=4.5,"Low contrast "+target+" "+ratio);
  }
  assert(contrast(bg('.app-card'),bg('.workspace'))>1.2,"Light cards blend into workspace");
+ // Update-card versions were hard-coded for dark surfaces; every light accent must stay readable.
+ backdrop(find("dialog[open]"));
+ find('button[aria-label="Güncelleme Merkezi"]').click();
+ const updateCardEl=find(".update-card");
+ assert(updateCardEl&&updateCardEl.querySelector(".version-pair"),"Missing update version pair");
+ for(const accent of ["sky","mint","iris","rose","gold","aqua"]){
+  openPrefs();
+  find('.pref-accent [data-value="'+accent+'"]').click();
+  for(const version of updateCardEl.querySelectorAll(".version-pair small,.version-pair strong")){
+   const ratio=contrast(getComputedStyle(version).color,getComputedStyle(updateCardEl).backgroundColor);
+   assert(ratio>=4.5,"Low update version contrast "+accent+" "+version.textContent+" "+ratio);
+  }
+  backdrop(find("dialog[open]"));
+ }
+ find('nav button[aria-label="Tüm uygulamalar"]').click();
+ openPrefs();
+ find('.pref-accent [data-value="iris"]').click();
  find('.pref-density [data-value="compact"]').click();
  const iconSize=find('.preferences select[name=icons]');
  iconSize.value="large";iconSize.dispatchEvent(new Event("change"));
