@@ -4155,7 +4155,7 @@ dependencies = [
 
 [[package]]
 name = "wingethub-desktop"
-version = "0.6.4"
+version = "0.6.5"
 dependencies = [
  "serde",
  "sha2",

@@ -236,24 +236,6 @@ async function previewScript(a:Entry){
   const p=await invoke<ScriptPreview>("preview_script",{name:a.Name});
   if(!current())return;
   if(p.name!==a.Name)throw Error("Betik adı eşleşmedi.");
-  if(!p.policy||p.policy==="Undefined"||p.policy==="Restricted"){
-   const scopes:Record<string,string>={MachinePolicy:"Bilgisayar grup ilkesi",UserPolicy:"Kullanıcı grup ilkesi",Process:"PowerShell oturumu",CurrentUser:"Geçerli kullanıcı",LocalMachine:"Bilgisayar"};
-   const managed=p.scope==="MachinePolicy"||p.scope==="UserPolicy";
-   const notice=el("p",p.policy==="Restricted"?"Restricted · Bu hesapta .ps1 dosyaları engelleniyor. Yönetici izni bu kuralı değiştirmez.":"PowerShell yürütme ilkesi doğrulanamadı.","script-policy");
-   const reason=el("strong",p.scope&&scopes[p.scope]?scopes[p.scope]:"Etkin ilke kaynağı belirlenemedi");
-   message.textContent="Betik indirilmedi. "+(managed?"Bu ayarı değiştirmek için sistem yöneticinize başvurun.":"PowerShell’de Get-ExecutionPolicy -List komutuyla ayarları inceleyebilirsin. Bu komut değişiklik yapmaz.");
-   close.textContent="Kapat";
-   const retry=button("Yeniden kontrol et","PowerShell ilkesini yeniden kontrol et",()=>{popup.close();void previewScript(a);},"retry-policy");
-   const actions=panelActions(close,retry);
-   body.replaceChildren(hero,notice,reason,message);
-   if(a.Name==="Microsoft Activation Scripts"){
-    body.append(el("p","Windows lisansını kontrol etmek veya ürün anahtarı girmek için Etkinleştirme ayarlarını açabilirsin."));
-    actions.append(button("Windows Etkinleştirme ayarlarını aç","Windows Etkinleştirme ayarlarını aç",()=>openTool("activation"),"primary"));
-   }
-   body.append(actions);
-   close.focus({preventScroll:true});
-   return;
-  }
   const info=el("dl","","script-info");
   for(const [label,value] of [["Kaynak",p.origin],["İndirilen adres",p.destination],["SHA-256",p.digest]]){
    if(label==="İndirilen adres"&&value===p.origin)continue;
@@ -263,34 +245,40 @@ async function previewScript(a:Entry){
   code.tabIndex=0;code.setAttribute("aria-label","İndirilen betiğin içeriği");
   const policy=el("p","","script-policy");
   const notes:Record<string,string>={
+   Restricted:"Bu hesapta .ps1 dosyaları engelleniyor. Yönetici izni bu kuralı değiştirmez.",
    AllSigned:"Betik için güvenilir bir yayıncının imzası gerekir.",
    RemoteSigned:"İnternetten gelen imzasız betikler engellenebilir."
   };
   policy.textContent="Yürütme ilkesi · "+(p.policy??"Okunamadı")+" — "+(notes[p.policy??""]??"Yönetici oturumunda farklı kurallar geçerli olabilir.");
+  if(p.scope)policy.textContent+=" ("+p.scope+")";
   message.textContent="Yönetici yetkisi bu betiğin tüm bilgisayarı değiştirmesine izin verir. Betik ek kod indirebilir. SHA-256 yayıncıyı doğrulamaz.";
   const keepLabel=el("label","","terminal-choice");
   const keep=el("input");keep.type="checkbox";keep.checked=true;
-  const help=el("small","Hataları okumak için yönetici penceresi açık kalır. Sonraki işlemden önce pencereyi kapat.");
+  const help=el("small","Hataları okumak için PowerShell penceresi açık kalır. Sonraki işlemden önce pencereyi kapat.");
   keepLabel.append(keep,el("strong","Terminali açık tut"),help);
-  const elevated=button("Yönetici olarak çalıştır","Yönetici olarak çalıştır",async()=>{
+  async function start(asAdmin:boolean){
    if(!current()||elevated.disabled)return;
    const keepOpen=keep.checked;
-   elevated.disabled=keep.disabled=true;
+   normal.disabled=elevated.disabled=keep.disabled=true;
    close.textContent="Gizle";
-   message.textContent=keepOpen?"Windows onayından sonra çıktıyı PowerShell penceresinde incele. İşin bitince yönetici penceresini kapat. Gizle düğmesi işlemi durdurmaz.":"Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
+   message.textContent=keepOpen?"Windows onayından sonra çıktıyı PowerShell penceresinde incele. İşin bitince PowerShell penceresini kapat. Gizle düğmesi işlemi durdurmaz.":"Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
    let result:string;
    try{
-    const started=await invoke<boolean>("run_script_as_admin",{name:p.name,digest:p.digest,keepOpen});
-    result=!started?"İptal edildi. Betik başlatılmadı.":keepOpen?"PowerShell penceresi kapandı. Betiğin sonucu terminaldeki çıktıda gösterilir.":"Yönetici PowerShell işlemi sona erdi. Çıkış kodu 0.";
+    const started=await invoke<boolean>("run_reviewed_script",{name:p.name,digest:p.digest,keepOpen,elevated:asAdmin});
+    result=!started?"İptal edildi. Betik başlatılmadı.":keepOpen?"PowerShell penceresi kapandı. Betiğin sonucu terminaldeki çıktıda gösterilir.":"PowerShell işlemi sona erdi. Çıkış kodu 0.";
    }catch(e){result=String(e);}
    if(!current()){showError(result);return;}
    message.textContent=result;
    close.textContent="Kapat";
    body.replaceChildren(hero,policy,message,panelActions(close));
    close.focus();
-  },"primary");
+  }
+  const normal=button("Çalıştır","Mevcut yetkilerle çalıştır",()=>start(false),"script-normal");
+  const elevated=button("Yönetici olarak çalıştır","Yönetici olarak çalıştır",()=>start(true),"primary");
   elevated.prepend(glyph("shield"));
-  body.replaceChildren(hero,info,code,policy,message,keepLabel,panelActions(close,elevated));
+  const actions=panelActions(close,normal,elevated);
+  if(a.Name==="Microsoft Activation Scripts")actions.prepend(button("Etkinleştirme ayarları","Windows Etkinleştirme ayarlarını aç",()=>openTool("activation"),"activation-settings"));
+  body.replaceChildren(hero,info,code,policy,message,keepLabel,actions);
   close.focus({preventScroll:true});
  }catch(e){
   if(current()){message.textContent=String(e);close.textContent="Kapat";}
@@ -306,7 +294,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.4","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.5","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));

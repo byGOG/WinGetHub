@@ -13,10 +13,9 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   return {success:true,stdout:"v1.30.320"};
  }
  if(command==="open_system_tool"&&args.target==="activation"){activationOpened=true;return;}
- if(command==="preview_script"&&testPolicy!=="RemoteSigned")return {name:args.name,policy:testPolicy,scope:"MachinePolicy"};
  if(command==="preview_script")return {name:args.name,policy:testPolicy,origin:"https://example.org/",destination:"https://example.org/test.ps1",digest:"abc",text:"# test <b>fixture</b>"};
- if(command==="run_script_as_admin"){
-  if(!args.name||args.digest!=="abc"||Object.keys(args).length!==3||args.keepOpen!==(scriptRuns===0))throw Error("Invalid script request");
+ if(command==="run_reviewed_script"){
+  if(!args.name||args.digest!=="abc"||Object.keys(args).length!==4||args.keepOpen!==(scriptRuns<2)||args.elevated!==(scriptRuns!==1))throw Error("Invalid script request");
   scriptRuns++;return false;
  }
  if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation]}));
@@ -168,40 +167,40 @@ try {
  testPolicy="Restricted";
  await openScript();
  assert(find(".script-policy").textContent.includes("Restricted")&&find(".script-policy").textContent.includes("engelleniyor"),"Missing execution policy notice");
- assert(!find(".script-review .primary")&&!find(".script-code")&&!scriptRuns,"Restricted launch available");
+ assert(find(".script-review .primary")&&find(".script-code")&&find(".script-normal")&&!scriptRuns,"Restricted preview blocked");
  backdrop(find("dialog[open]"));
  find('button[aria-label="Microsoft Activation Scripts PowerShell betiğini incele"]').click();
  await new Promise(resolve=>setTimeout(resolve,25));
- find(".script-review .primary").click();
+ find(".activation-settings").click();
  assert(activationOpened&&!scriptRuns,"Missing settings link");
  backdrop(find("dialog[open]"));
- testPolicy=null;
- await openScript();
- assert(!find(".script-review .primary")&&!scriptRuns,"Unknown policy allowed");
+ for(const [value,action] of [["Restricted",".primary"],[null,".script-normal"]]){
+  testPolicy=value;
+  await openScript();
+  const before=scriptRuns;
+  const btn=find(".script-review "+action);
+  btn.click();btn.click();
+  await new Promise(resolve=>setTimeout(resolve,25));
+  assert(scriptRuns===before+1&&find(".script-message").textContent.includes("başlatılmadı"),"Launch or denial mismatch");
+  backdrop(find("dialog[open]"));
+ }
  testPolicy="RemoteSigned";
- find(".retry-policy").click();
- await new Promise(resolve=>setTimeout(resolve,25));
- find(".script-review .primary").click();
- find(".script-review .primary").click();
- await new Promise(resolve=>setTimeout(resolve,25));
- assert(scriptRuns===1&&find(".script-message").textContent.includes("başlatılmadı"),"Native denial ignored");
- backdrop(find("dialog[open]"));
  for(const b of document.querySelectorAll(".cards .script-launch")){
   b.click();
   await new Promise(resolve=>setTimeout(resolve,15));
   const form=find(".script-review");
-  assert(form.querySelectorAll("button").length===2&&!form.textContent.includes("Normal çalıştır"),"Unexpected launch option");
+  assert(form.querySelector(".script-normal"),"Unexpected launch option");
   assert(form.querySelector(".primary").textContent.includes("Yönetici olarak çalıştır"),"Missing administrator action");
   backdrop(find("dialog[open]"));
  }
- assert(scriptRuns===1,"Preview started a script");
+ assert(scriptRuns===2,"Preview started a script");
  await openScript();
  const keep=find(".script-review .terminal-choice input");
  assert(keep.checked,"Terminal should stay open by default");
  keep.click();
  find(".script-review .primary").click();
  await new Promise(resolve=>setTimeout(resolve,25));
- assert(scriptRuns===2,"Automatic close mode ignored");
+ assert(scriptRuns===3,"Automatic close mode ignored");
  backdrop(find("dialog[open]"));
  find('nav button[aria-label="Tüm uygulamalar"]').click();
  const search=find("input[type=search]");

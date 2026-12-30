@@ -58,8 +58,8 @@ pub fn file_arguments(file: &str, keep_open: bool) -> Result<String, String> {
     Ok(format!("-NoLogo -NoProfile{wait} -File \"{file}\""))
 }
 
-pub fn can_preview(policy: Option<&str>) -> bool {
-    matches!(policy, Some("RemoteSigned" | "AllSigned" | "Unrestricted" | "Bypass"))
+pub fn launch_verb(elevated: bool) -> &'static str {
+    if elevated { "runas" } else { "open" }
 }
 
 #[cfg(test)]
@@ -67,13 +67,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn preflight_requires_a_known_policy_and_blocks_restricted() {
-        for policy in [None, Some("Undefined"), Some("Restricted"), Some("unexpected")] {
-            assert!(!can_preview(policy));
-        }
-        for value in ["AllSigned", "RemoteSigned", "Unrestricted", "Bypass"] {
-            assert!(can_preview(Some(value)));
-        }
+    fn elevation_is_explicit() {
+        assert_eq!(launch_verb(false), "open");
+        assert_eq!(launch_verb(true), "runas");
     }
 
     #[test]

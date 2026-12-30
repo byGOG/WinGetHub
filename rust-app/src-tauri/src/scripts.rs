@@ -11,31 +11,23 @@ pub struct Preview {
     digest: String,
     text: String,
     policy: Option<String>,
-}
-
-#[derive(Serialize)]
-#[serde(untagged)]
-pub enum Review {
-    Ready(Preview),
-    Blocked { name: String, policy: Option<String>, scope: Option<String> },
+    scope: Option<String>,
 }
 
 static PENDING: Mutex<Option<(Instant, Preview)>> = Mutex::new(None);
 
 #[tauri::command]
-pub async fn preview_script(name: String) -> Result<Review, String> {
+pub async fn preview_script(name: String) -> Result<Preview, String> {
     let origin = source(&name)?;
     let guard = crate::packages::acquire()?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
         *PENDING.lock().map_err(|_| "Önizleme kilitli.")? = None;
         let (policy, scope) = policy_report();
-        if !wingethub_core::scripts::can_preview(policy.as_deref()) {
-            return Ok(Review::Blocked { name, policy, scope });
-        }
-        let preview = download(name, origin, policy)?;
+        let mut preview = download(name, origin, policy)?;
+        preview.scope = scope;
         *PENDING.lock().map_err(|_| "Önizleme kilitli.")? = Some((Instant::now(), preview.clone()));
-        Ok(Review::Ready(preview))
+        Ok(preview)
     }).await.map_err(|e| e.to_string())?
 }
 
@@ -73,21 +65,21 @@ fn download(name: String, origin: &str, policy: Option<String>) -> Result<Previe
     review(&bytes, &destination)?;
     let digest = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect::<String>();
     let text = String::from_utf8(bytes).map_err(|_| "UTF-8 betik bekleniyor.")?;
-    Ok(Preview { name, origin: origin.into(), destination, digest, text, policy })
+    Ok(Preview { name, origin: origin.into(), destination, digest, text, policy, scope: None })
 }
 
 #[tauri::command]
-pub async fn run_script_as_admin(window: tauri::WebviewWindow, name: String, digest: String, keep_open: bool) -> Result<bool, String> {
+pub async fn run_reviewed_script(window: tauri::WebviewWindow, name: String, digest: String, keep_open: bool, elevated: bool) -> Result<bool, String> {
     let guard = crate::packages::acquire()?;
     let preview = PENDING.lock().map_err(|_| "Önizleme kilitli.")?.take()
         .filter(|(time,p)| time.elapsed() < Duration::from_secs(600) && p.name == name && p.digest == digest)
         .ok_or("Betik önizlemesini yenileyin.")?.1;
-    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard, keep_open))
+    tauri::async_runtime::spawn_blocking(move || launch(window, preview, guard, keep_open, elevated))
         .await.map_err(|e| e.to_string())?
 }
 
 #[cfg(windows)]
-fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::QueueGuard, keep_open: bool) -> Result<bool, String> {
+fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::QueueGuard, keep_open: bool, elevated: bool) -> Result<bool, String> {
     use std::os::windows::fs::OpenOptionsExt;
     use std::fs::{self, OpenOptions};
     #[link(name="user32")]
@@ -95,15 +87,13 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
         fn MessageBoxW(owner: isize, text: *const u16, caption: *const u16, flags: u32) -> i32;
     }
     let (effective, _) = policy_report();
-    if !wingethub_core::scripts::can_preview(effective.as_deref()) || effective != p.policy {
-        return Err("PowerShell ilkesi değişti veya okunamadı. Betiği yeniden inceleyin.".into());
-    }
     let handle = window.hwnd().map_err(|e| e.to_string())?;
     let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
-    let title = wide("WinGetHub · Yönetici yetkisi");
-    let mode = "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir.";
-    let terminal = if keep_open { "\nYönetici terminali açık kalacak. İşiniz bitince kapatın." } else { "" };
-    let warning = wide(&format!("{mode}{terminal}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
+    let title = wide(if elevated { "WinGetHub · Yönetici yetkisi" } else { "WinGetHub · Geçerli yetkiler" });
+    let mode = if elevated { "YÖNETİCİ OLARAK ÇALIŞTIR — Tüm bilgisayarı etkileyebilir." } else { "ÇALIŞTIR — WinGetHub'ın mevcut yetkileri kullanılacak." };
+    let terminal = if keep_open { "\nTerminal açık kalacak. İşiniz bitince kapatın." } else { "" };
+    let status = effective.as_deref().unwrap_or("Okunamadı");
+    let warning = wide(&format!("{mode}{terminal}\nPowerShell ilkesi · {status}\n\n{}\n\nKaynak: {}\nSHA-256: {}\n\nBu internet betiği dosyalarınızı ve sistem ayarlarınızı değiştirebilir, ek kod indirebilir. Yalnızca kaynağa güveniyorsanız onaylayın.\n\nPowerShell'de çalıştırılsın mı?", p.name,p.origin,p.digest));
     if unsafe { MessageBoxW(handle.0 as isize,warning.as_ptr(),title.as_ptr(),0x134) } != 6 {
         return Ok(false);
     }
@@ -122,7 +112,7 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
     }
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::System::Threading::{WaitForSingleObject,GetExitCodeProcess};
-    let Some(process) = run_as_admin(handle.0 as isize, &path, keep_open)? else { return Ok(false); };
+    let Some(process) = start_powershell(handle.0 as isize, &path, keep_open, elevated)? else { return Ok(false); };
     // Stay on the blocking pool. Keep the verified file locked until the process exits.
     let mut code = 0u32;
     if unsafe { WaitForSingleObject(process.as_raw_handle(), u32::MAX) } != 0
@@ -140,7 +130,7 @@ fn launch(window: tauri::WebviewWindow, p: Preview, _guard: crate::packages::Que
 #[cfg(not(windows))]
 fn download(_: String, _: &str, _: Option<String>) -> Result<Preview,String> { Err("Windows gerekli.".into()) }
 #[cfg(not(windows))]
-fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool) -> Result<bool,String> {
+fn launch(_: tauri::WebviewWindow, _: Preview, _: crate::packages::QueueGuard, _: bool, _: bool) -> Result<bool,String> {
     Err("Windows gerekli.".into())
 }
 
@@ -178,10 +168,11 @@ fn read_policy() -> Option<(Option<String>, Option<String>)> {
 
 // Only the system PowerShell executable can be elevated. No command string from IPC.
 #[cfg(windows)]
-fn run_as_admin(
+fn start_powershell(
     owner: isize,
     path: &std::path::Path,
     keep_open: bool,
+    elevated: bool,
 ) -> Result<Option<std::os::windows::io::OwnedHandle>,String> {
     use std::os::windows::{ffi::OsStrExt, io::{FromRawHandle, OwnedHandle}};
     use windows_sys::Win32::{
@@ -191,7 +182,7 @@ fn run_as_admin(
     };
 
     let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<_>>();
-    let verb = wide(std::ffi::OsStr::new("runas"));
+    let verb = wide(std::ffi::OsStr::new(wingethub_core::scripts::launch_verb(elevated)));
     let exe = wide(powershell()?.as_os_str());
     let cwd = wide(system_dir()?.as_os_str());
     let file = path.to_str().ok_or("Geçici dosya yolu geçersiz.")?;
@@ -215,7 +206,7 @@ fn run_as_admin(
     unsafe { CoUninitialize() };
     if ok == 0 {
         if error.raw_os_error() == Some(ERROR_CANCELLED as i32) { return Ok(None); }
-        return Err(format!("Yönetici olarak başlatılamadı. {error}"));
+        return Err(format!("PowerShell başlatılamadı. {error}"));
     }
     if info.hProcess.is_null() { return Err("PowerShell süreci izlenemedi.".into()); }
     Ok(Some(unsafe { OwnedHandle::from_raw_handle(info.hProcess) }))

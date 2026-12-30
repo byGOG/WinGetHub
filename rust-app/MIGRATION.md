@@ -72,3 +72,7 @@ PowerShell önizlemesinde terminali açık tutma seçeneği varsayılan olarak a
 ## WinGetHub 0.6.4
 
 PowerShell ilkesi indirmeden ve yönetici onayından önce denetlenir. Restricted veya okunamayan ilke işlemi durdurur. Windows etkinleştirme ayarları ayrı bir kısayoldan açılır.
+
+## WinGetHub 0.6.5
+
+İlke bilgisi uyarı olarak gösterilir. Mevcut yetki ve yönetici seçeneklerinde aynı doğrulanmış dosya Windows PowerShell’e iletilir. Windows ilkeleri, internet bölgesi ve kullanıcı onayı korunur.
