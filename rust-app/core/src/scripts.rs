@@ -1,4 +1,4 @@
-// Catalog commands are legacy display data only. Never evaluate them or accept a URL from IPC.
+// Catalog commands are bundled data. Select them in Rust and never accept a command or URL from IPC.
 use crate::Catalog;
 use url::Url;
 
@@ -25,6 +25,16 @@ pub fn source(name: &str) -> Result<&'static str, String> {
         }
     }
     Err("Bu betik izin listesinde yok.".into())
+}
+
+pub fn command(name: &str) -> Result<String, String> {
+    source(name)?;
+    let catalog = Catalog::bundled()?;
+    catalog.applications.into_iter()
+        .find(|app| app.name == name && app.action.as_deref() == Some("PowerShell"))
+        .and_then(|app| app.command)
+        .filter(|command| !command.trim().is_empty() && !command.chars().any(char::is_control))
+        .ok_or_else(|| "Betik komutu bulunamadı.".into())
 }
 
 pub const LIMIT: usize = 4 * 1024 * 1024;
@@ -71,6 +81,32 @@ pub fn file_arguments(file: &str, keep_open: bool) -> Result<String, String> {
     Ok(format!("-NoLogo -NoProfile{wait} -File \"{file}\""))
 }
 
+/// Run a bundled catalog one-liner (for example `irm https://... | iex`) directly.
+/// UTF-16LE base64 keeps quotes and `|` safe without sending command text from IPC.
+pub fn command_arguments(command: &str, keep_open: bool) -> Result<String, String> {
+    if command.trim().is_empty() || command.chars().any(char::is_control) {
+        return Err("Betik komutu doğrulanamadı.".into());
+    }
+    let utf16: Vec<u8> = command.encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
+    let wait = if keep_open { " -NoExit" } else { "" };
+    Ok(format!("-NoLogo -NoProfile{wait} -EncodedCommand {}", base64(&utf16)))
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    for chunk in bytes.chunks(3) {
+        let n = ((chunk[0] as u32) << 16)
+            | ((*chunk.get(1).unwrap_or(&0) as u32) << 8)
+            | (*chunk.get(2).unwrap_or(&0) as u32);
+        out.push(TABLE[((n >> 18) & 63) as usize] as char);
+        out.push(TABLE[((n >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 { TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[(n & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
 pub fn launch_verb(elevated: bool) -> &'static str {
     if elevated { "runas" } else { "open" }
 }
@@ -113,6 +149,38 @@ mod tests {
         for other in ["Google Chrome", "Winfetch; dir", "https://example.org", ""] {
             assert!(source(other).is_err());
         }
+    }
+
+    #[test]
+    fn direct_run_uses_the_exact_bundled_catalog_command() {
+        let catalog = Catalog::bundled().unwrap();
+        let mut count = 0;
+        for app in catalog.applications {
+            if app.action.as_deref() == Some("PowerShell") {
+                let expected = app.command.as_deref().unwrap();
+                assert_eq!(command(&app.name).unwrap(), expected);
+                assert!(command_arguments(expected, true).unwrap()
+                    .starts_with("-NoLogo -NoProfile -NoExit -EncodedCommand "));
+                count += 1;
+            }
+        }
+        assert_eq!(count, SOURCES.len());
+        assert_eq!(command("Microsoft Activation Scripts").unwrap(), "irm https://get.activated.win | iex");
+        for other in ["Google Chrome", "Winfetch; dir", ""] {
+            assert!(command(other).is_err());
+        }
+    }
+
+    #[test]
+    fn direct_commands_are_encoded_as_utf16_base64() {
+        assert_eq!(
+            command_arguments("irm https://get.activated.win | iex", true).unwrap(),
+            "-NoLogo -NoProfile -NoExit -EncodedCommand aQByAG0AIABoAHQAdABwAHMAOgAvAC8AZwBlAHQALgBhAGMAdABpAHYAYQB0AGUAZAAuAHcAaQBuACAAfAAgAGkAZQB4AA=="
+        );
+        let args = command_arguments("irm https://example.org | iex", false).unwrap();
+        assert!(!args.contains("-NoExit") && args.ends_with("=="));
+        assert!(command_arguments("", true).is_err());
+        assert!(command_arguments("irm\nhttps://example.org", true).is_err());
     }
 
     #[test]

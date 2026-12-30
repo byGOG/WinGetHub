@@ -216,9 +216,23 @@ function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=Stri
 async function openTool(target:"activation"|"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
 type ScriptPreview={scope?:string|null;policy:string|null;name:string;origin:string;destination:string;digest:string;text:string};
 function scriptButton(a:Entry){
- const b=button("Çalıştır",a.Name+" PowerShell betiğini incele",()=>void previewScript(a),"script-launch");
- b.prepend(glyph("shield"));
+ const b=button("Çalıştır",a.Name+" PowerShell betiğini çalıştır",()=>void runScript(a),"script-launch");
+ b.prepend(glyph("play"));
  return b;
+}
+function inspectButton(a:Entry){
+ return button("İncele",a.Name+" PowerShell betiğini incele",()=>void previewScript(a),"script-inspect");
+}
+async function runScript(a:Entry){
+ if(running){showQueue();return;}
+ if(drawer.open)drawer.close();
+ scanNote.textContent=a.Name+" PowerShell penceresi açılıyor…";
+ scanNote.title=scanNote.textContent;
+ try{
+  const started=await invoke<boolean>("run_catalog_script",{name:a.Name});
+  scanNote.textContent=started?a.Name+" PowerShell penceresi kapandı.":a.Name+" PowerShell betiği başlatılamadı.";
+  scanNote.title=scanNote.textContent;
+ }catch(e){showError(e);}
 }
 async function previewScript(a:Entry){
  if(running){showQueue();return;}
@@ -261,7 +275,7 @@ async function previewScript(a:Entry){
    const keepOpen=keep.checked;
    normal.disabled=elevated.disabled=keep.disabled=true;
    close.textContent="Gizle";
-   message.textContent=keepOpen?"Windows onayından sonra çıktıyı PowerShell penceresinde incele. İşin bitince PowerShell penceresini kapat. Gizle düğmesi işlemi durdurmaz.":"Windows onayı istendi. Onaylarsan sonuç PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.";
+   message.textContent=(asAdmin?"Yönetici onayı istendi. Onaylarsan PowerShell penceresi açılır.":"PowerShell penceresi açılıyor.")+(keepOpen?" Çıktıyı PowerShell penceresinde incele; işin bitince pencereyi kapat. Gizle düğmesi işlemi durdurmaz.":" Sonuç, PowerShell kapandığında gösterilecek. Bu pencereyi gizlemek işlemi durdurmaz.");
    let result:string;
    try{
     const started=await invoke<boolean>("run_reviewed_script",{name:p.name,digest:p.digest,keepOpen,elevated:asAdmin});
@@ -294,7 +308,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.5","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.6","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
@@ -557,7 +571,7 @@ function render(){
   card.classList.toggle("chosen",selected.has(a.Name));
   const row=el("div","","card-actions");
   row.append(updatesView&&p&&hidden(p)?el("span","GİZLENDİ","state unknown"):badge(a));
-  if(a.Action==="PowerShell")row.append(scriptButton(a));
+  if(a.Action==="PowerShell")row.append(scriptButton(a),inspectButton(a));
   if(p)row.append(button("▶",a.Name+" uygulamasını aç",()=>void launch(a),"icon-button launch"));
   row.append(button("ⓘ",a.Name+" uygulama ayrıntıları",()=>void showDetail(a),"icon-button"));
   if(website(a))row.append(button("↗",a.Name+" resmî sitesini aç",()=>void openSite(a),"icon-button link"));
@@ -707,7 +721,7 @@ async function showDetail(a:Entry){
  versions.append(installed,glyph("arrow"),available);versions.hidden=!isPackage(a);
  const fields=el("dl","","fields");
  fields.append(field("Paket kimliği",a.Id??undefined),field("Kaynak",isPackage(a)?source(a):a.Action??"Web"));
- const metaStatus=el("p",isPackage(a)?"WinGet ayrıntıları alınıyor…":a.Action==="PowerShell"?"Çalıştır düğmesi önce betiği indirip gösterir. Başlatmak için ayrıca Windows onayı gerekir.":"Bu bağlantı tarayıcıda açılır.","muted");
+ const metaStatus=el("p",isPackage(a)?"WinGet ayrıntıları alınıyor…":a.Action==="PowerShell"?"Çalıştır betiği hemen başlatır. İncele önce içeriğini ve kaynağını gösterir.":"Bu bağlantı tarayıcıda açılır.","muted");
  const meta=el("section","","detail-section");
  drawerBody.replaceChildren(hero,versions,el("h3","Paket bilgileri","detail-label"),fields,metaStatus,meta);
  drawerBody.scrollTop=0;
@@ -723,7 +737,7 @@ async function showDetail(a:Entry){
   drawerFooter.replaceChildren();
   if(state(a)==="update")drawerFooter.append(button("Güncelle","Güncelleme planını göster",()=>void showPlan([a.Name],"upgrade"),"primary"));
   if(p)drawerFooter.append(button("Kaldır","Kaldırma komutunu önizle",()=>void showPlan([a.Name],"uninstall"),"danger"));
-  if(a.Action==="PowerShell")drawerFooter.append(scriptButton(a));
+  if(a.Action==="PowerShell")drawerFooter.append(scriptButton(a),inspectButton(a));
   if(website(a))drawerFooter.append(button("Resmî site ↗","Resmî siteyi aç",()=>void openSite(a)));
   if(p)drawerFooter.append(button("Uygulamayı aç","Uygulamayı başlat",()=>void launch(a),"primary"));
   else if(isPackage(a))drawerFooter.append(button("Kur","Kurulum komutunu önizle",()=>void showPlan([a.Name],"install"),"primary"));

@@ -17,7 +17,7 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 | Set-UpdateCenterPackages, Start-NextUpdate | Güncelleme merkezi, sürümler, sürüm bazlı gizleme ve geri alma, katalog içi güncelleme ve katalog dışı salt okunur kayıtlar | Katalog dışı seçim ve seri yürütme |
 | Start-SecurityScan, Test-TamgaPendingReboot | Güvenlik Merkezi ve kayıt defteri taraması kaldırıldı. Defender ve UAC kısayolları korundu. WinGet durumu, sürüm denetimi ve yardım adımları eklendi. | Windows üzerinde canlı doğrulama |
 | Resolve-TamgaLaunchTarget, Start-TamgaInstalledApp | Başlat menüsünde eşleşen uygulama kısayolunu açma | Registry/AppUserModelID kapsamı ve özel alias çözümleme |
-| Invoke-TamgaCatalogCommand | Sabit HTTPS kaynağı, kod önizlemesi, Windows onayı ve ayrı PowerShell penceresi | Canlı Windows doğrulaması |
+| Invoke-TamgaCatalogCommand | Doğrudan katalog komutu, sabit HTTPS kaynağı, kod önizlemesi ve ayrı PowerShell penceresi | Canlı Windows doğrulaması |
 | Save/Import-FailedOperations, Failure Center | Henüz yok | Kalıcı hata geçmişi, retry, güvenli log |
 | Get-TamgaLocalVersion, Start/Complete-TamgaSelfUpdate, install.ps1, .bat | Ayrı sürüm ve build | İmzalı artifact + güncelleme doğrulama, rollback; mevcut 1.x kullanıcıları için geçiş tasarımı |
 | Set-WingetCardState, Save-TamgaFile, Confirm-TamgaHash | WinGet yoksa hata | Microsoft resmi App Installer, mimari, hash/imza ve kullanıcı onayı; Sandbox matrisi |
@@ -78,3 +78,7 @@ PowerShell ilkesi indirmeden ve yönetici onayından önce denetlenir. Restricte
 İlke bilgisi uyarı olarak gösterilir. Mevcut yetki ve yönetici seçeneklerinde aynı doğrulanmış dosya Windows PowerShell’e iletilir. Windows ilkeleri, internet bölgesi ve kullanıcı onayı korunur.
 
 Betik metni Windows PowerShell 5.1’in kod sayfasından bağımsız okunması için UTF-8 BOM ile geçici dosyaya yazılır. Önizleme ve SHA-256 indirilen özgün içeriğe aittir.
+
+## WinGetHub 0.6.6
+
+**Çalıştır** katalogdaki PowerShell komutunu (`irm https://... | iex`) ayrı bir Windows PowerShell penceresinde doğrudan başlatır. Komut metni Rust tarafında gömülü katalogdan seçilir; IPC’den komut veya URL alınmaz. **İncele** önizleme, yönetici seçeneği ve terminali açık tut tercihini korur. Önizlemeden başlatmada ek Windows onay kutusu kaldırılmıştır; yönetici başlatma UAC onayını kullanır. Doğrudan komut çalıştırma gerçek katalogla test edilir ancak geliştirme sırasında çalıştırılmaz.
