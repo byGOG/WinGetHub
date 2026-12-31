@@ -31,7 +31,8 @@ const paths = {
  cube:"M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
  archive:"M3 5h18v4H3zM5 9h14v11H5zM10 13h4",
  activity:"M3 12h4l2-6 4 12 2-6h6",
- film:"M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"
+ film:"M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4",
+ bolt:"M13 2L4 14h7l-1 8 9-12h-7z"
 };
 export type IconName=keyof typeof paths;
 export function glyph(name:IconName) {

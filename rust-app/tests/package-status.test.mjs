@@ -94,8 +94,8 @@ import {defaults,parsePreferences,palette} from "../src/preferences.ts";
 test("appearance accepts only supported keys and values",()=>{
  assert.deepEqual(parsePreferences(null),defaults);
  assert.deepEqual(parsePreferences("{invalid"),defaults);
- assert.deepEqual(parsePreferences('{"start":"updates","theme":"light","accent":"constructor","text":42,"unknown":"x"}'),
-  {...defaults,start:"updates",theme:"light"});
+ assert.deepEqual(parsePreferences('{"start":"updates","theme":"light","accent":"constructor","text":42,"unknown":"x","startup":"cache","external":"hide","glow":"off","tools":"sade"}'),
+  {...defaults,start:"updates",theme:"light",startup:"cache",external:"hide",glow:"off",tools:"sade"});
 });
 test("system palette follows OS, explicit selections remain fixed",()=>{
  assert.equal(palette("system",true),"light");

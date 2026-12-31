@@ -102,3 +102,7 @@ Sol menüdeki 21 kategoriye ve Tüm uygulamalar kaydına özgün SVG simgeler ek
 ## WinGetHub 0.6.11
 
 Paket işlemlerinde açılan yerel “WinGetHub · WinGet onayı” penceresi kaldırıldı. Kurulum, güncelleme, kaldırma ve önbelleğe indirme yalnızca işlem planındaki **İşlemi başlat** düğmesiyle onaylanıyor. WinGet işlemleri onaydan hemen sonra başlıyor; yönetici izni gerekirse UAC isteniyor.
+
+## WinGetHub 0.6.12
+
+Sol alttaki araç menüsü renkli cam kartlara dönüştürüldü; Güncelleme Merkezi, Defender, UAC, Ayarlar ve Hakkında için özel renkli simge kutucukları eklendi. Ayarlar paneli ikonlu bölümlere ayrıldı. Arka plan ışıması, renkli/sade araç kartları, açılışta yalnızca önbellekten başlama ve katalog dışı güncellemeleri gizleme seçenekleri eklendi. Hızlı işlemlerden önbellek klasörü açılabilir, tarama önbelleği temizlenebilir ve gizlenen güncellemeler sıfırlanabilir.

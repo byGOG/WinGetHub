@@ -1,5 +1,5 @@
 import {defaults,options,palette,parsePreferences,preferenceKey,type Preferences} from "./preferences";
-import {glyph} from "./icons";
+import {glyph,type IconName} from "./icons";
 
 const light=matchMedia("(prefers-color-scheme: light)");
 export const prefs=(()=>{try{return parsePreferences(localStorage.getItem(preferenceKey));}catch{return {...defaults};}})();
@@ -26,19 +26,29 @@ light.addEventListener("change",apply);
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,text="",cls=""){
  const n=document.createElement(tag); n.textContent=text;n.className=cls;return n;
 }
-export function appearancePanel(close:()=>void){
+export type PanelActions={openCache?:()=>void;clearCache?:()=>void;clearHidden?:()=>void};
+
+export function appearancePanel(close:()=>void,actions:PanelActions={}){
  const panel=node("section","","preferences");
  const status=node("span","Değişiklikler otomatik kaydedilir.","pref-status");
  status.setAttribute("role","status");
  const refresh:(()=>void)[]=[];
- function update(){
+ function update(message="Kaydedildi"){
   apply();refresh.forEach(fn=>fn());
   try{
    localStorage.setItem(preferenceKey,JSON.stringify(prefs));
-   status.textContent="Kaydedildi";
+   status.textContent=message;
   }catch{status.textContent="Yalnızca bu oturumda geçerli.";}
  }
- function choices<K extends keyof Preferences>(key:K,label:string){
+ function section(icon:IconName,title:string,hint:string){
+  const sec=node("section","","pref-section");
+  const head=node("div","","pref-section-head");
+  const mark=node("span","","pref-section-icon");mark.append(glyph(icon));
+  const copy=node("div","","pref-section-copy");
+  copy.append(node("h3",title),node("p",hint,"muted"));
+  head.append(mark,copy);sec.append(head);panel.append(sec);return sec;
+ }
+ function choices<K extends keyof Preferences>(parent:HTMLElement,key:K,label:string){
   const group=node("fieldset","","pref-"+key);
   group.append(node("legend",label));
   const row=node("div","","choices");
@@ -55,22 +65,49 @@ export function appearancePanel(close:()=>void){
    refresh.push(()=>b.setAttribute("aria-pressed",String(prefs[key]===value)));
    row.append(b);
   }
-  group.append(row);panel.append(group);
+  group.append(row);parent.append(group);
  }
- choices("theme","Tema");choices("accent","Vurgu rengi");choices("density","Kart sıklığı");
- const rows=node("div","","pref-rows");
- function select<K extends keyof Preferences>(key:K,label:string){
-  const row=node("label",label);const menu=node("select");menu.name=key;
+ function select<K extends keyof Preferences>(parent:HTMLElement,key:K,label:string,hint:string){
+  const row=node("label","","pref-row");
+  const copy=node("span","","pref-row-text");copy.append(node("strong",label),node("small",hint,"muted"));
+  const menu=node("select");menu.name=key;
   for(const [value,name] of Object.entries(options[key]))menu.add(new Option(String(name),value));
   menu.onchange=()=>{prefs[key]=menu.value as Preferences[K];update();};
   refresh.push(()=>menu.value=String(prefs[key]));
-  row.append(menu);rows.append(row);
+  row.append(copy,menu);parent.append(row);
  }
- select("icons","Uygulama simgeleri");select("text","Kart yazıları");select("motion","Animasyonlar");
- select("terminal","Terminal teması");select("start","Açılış sayfası");
+ const look=section("sparkles","Görünüm","Tema, vurgu rengi ve kart sıklığı");
+ choices(look,"theme","Tema");choices(look,"accent","Vurgu rengi");choices(look,"density","Kart sıklığı");
+ const behavior=section("settings","Davranış","Açılış, tarama ve güncelleme görünümü");
+ const behaviorRows=node("div","","pref-rows");
+ select(behaviorRows,"startup","Açılışta tarama","Önbellek yoksa otomatik WinGet taraması başlasın mı?");
+ select(behaviorRows,"external","Katalog dışı güncellemeler","Güncelleme Merkezi katalog dışı paketleri gösterir");
+ select(behaviorRows,"start","Açılış sayfası","Uygulama açıldığında hangi görünüm gelsin");
+ select(behaviorRows,"glow","Arka plan ışıması","Çalışma alanının renkli ışıma efekti");
+ select(behaviorRows,"tools","Araç kartları","Kenar çubuğundaki araçların renkli görünümü");
+ behavior.append(behaviorRows);
+ const reading=section("eye","Okunabilirlik","Simgeler, yazılar, hareket ve terminal");
+ const readRows=node("div","","pref-rows");
+ select(readRows,"icons","Uygulama simgeleri","Kartlardaki simgelerin boyutu");
+ select(readRows,"text","Kart yazıları","Kart açıklamalarında yazı boyutu");
+ select(readRows,"motion","Animasyonlar","Sistem hareket tercihini izle veya kapat");
+ select(readRows,"terminal","Terminal teması","WinGet çıktısı için renk paleti");
+ reading.append(readRows);
+ const quick=section("bolt","Hızlı işlemler","Önbellek ve güncelleme görünümü için kısayollar");
+ const quickActions=node("div","","pref-actions");
+ function action(label:string,title:string,fn:(()=>void)|undefined,done:string){
+  const b=node("button",label);b.title=title;b.setAttribute("aria-label",title);
+  if(!fn)b.disabled=true;
+  else b.onclick=()=>{try{fn();status.textContent=done;}catch(e){status.textContent=String(e);}};
+  quickActions.append(b);
+ }
+ action("Önbellek klasörünü aç","Önbellek klasörünü aç",actions.openCache,"Önbellek klasörü açıldı.");
+ action("Tarama önbelleğini temizle","Tarama önbelleğini temizle",actions.clearCache,"Tarama önbelleği temizlendi.");
+ action("Gizlenen güncellemeleri sıfırla","Gizlenen güncellemeleri sıfırla",actions.clearHidden,"Gizlenen güncellemeler sıfırlandı.");
+ quick.append(quickActions);
  const footer=node("footer");const reset=node("button","Varsayılana dön");
- reset.onclick=()=>{Object.assign(prefs,defaults);update();};
+ reset.onclick=()=>{Object.assign(prefs,defaults);update("Varsayılan tercihler geri yüklendi.");};
  const done=node("button","Bitti","primary");done.onclick=close;
- footer.append(reset,status,done);panel.append(rows,footer);
+ footer.append(reset,status,done);panel.append(footer);
  refresh.forEach(fn=>fn());return panel;
 }
