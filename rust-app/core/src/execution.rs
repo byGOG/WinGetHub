@@ -1,4 +1,4 @@
-use crate::{inventory, Catalog, Operation, Plan, ReadResult};
+use crate::{inventory, Catalog, ExternalPackage, Operation, Plan, ReadResult};
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]
@@ -161,18 +161,19 @@ pub fn execute(
     progress: impl FnMut(usize) -> bool,
     emit: impl Fn(String) + Sync,
 ) -> Result<Vec<Outcome>, String> {
-    execute_with_acceptance(names, operation, false, confirm, progress, emit)
+    execute_with_acceptance(names, &[], operation, false, confirm, progress, emit)
 }
 
 pub fn execute_with_acceptance(
     names: &[String],
+    external: &[ExternalPackage],
     operation: Operation,
     accept_source: bool,
     confirm: impl FnOnce(&[Plan]) -> bool,
     progress: impl FnMut(usize) -> bool,
     emit: impl Fn(String) + Sync,
 ) -> Result<Vec<Outcome>, String> {
-    queue_with_acceptance(names, operation, accept_source, confirm, progress, inventory::check_id, |p| run(p, &emit))
+    queue_with_acceptance(names, external, operation, accept_source, confirm, progress, inventory::check_id, |p| run(p, &emit))
 }
 
 pub fn source_agreement_required(text: &str) -> bool {
@@ -193,11 +194,12 @@ fn queue(
     lookup: impl FnMut(&str, &str) -> Result<Option<inventory::Package>, String>,
     runner: impl FnMut(&Plan) -> Result<ReadResult, String>,
 ) -> Result<Vec<Outcome>, String> {
-    queue_with_acceptance(names, operation, false, confirm, progress, lookup, runner)
+    queue_with_acceptance(names, &[], operation, false, confirm, progress, lookup, runner)
 }
 
 fn queue_with_acceptance(
     names: &[String],
+    external: &[ExternalPackage],
     operation: Operation,
     accept_source: bool,
     confirm: impl FnOnce(&[Plan]) -> bool,
@@ -205,7 +207,7 @@ fn queue_with_acceptance(
     mut lookup: impl FnMut(&str, &str) -> Result<Option<inventory::Package>, String>,
     mut runner: impl FnMut(&Plan) -> Result<ReadResult, String>,
 ) -> Result<Vec<Outcome>, String> {
-    let plans = Catalog::bundled()?.plan_with_agreements(names, operation, &crate::download_directory(), accept_source)?;
+    let plans = Catalog::bundled()?.plan_requests(names, external, operation, &crate::download_directory(), accept_source)?;
     if !confirm(&plans) {
         return Ok(Vec::new());
     }
@@ -298,7 +300,7 @@ mod tests {
         assert!(!source_agreement_required("Successfully installed"));
 
         let agreement_message = "The source requires the current machine's default source agreements to be accepted. Use `--accept-source-agreements`.";
-        let r = queue_with_acceptance(&["7-Zip".into()], Install, false, |_| true, |_| true,
+        let r = queue_with_acceptance(&["7-Zip".into()], &[], Install, false, |_| true, |_| true,
             |_, _| Ok(None), |_| Ok(ReadResult {
                 success: false, code: Some(1), stdout: String::new(), stderr: agreement_message.into(),
             })).unwrap();
@@ -306,13 +308,54 @@ mod tests {
         assert_eq!(r[0].agreement.as_deref(), Some("source"));
 
         let mut checks = [None, Some(package("1"))].into_iter();
-        let r = queue_with_acceptance(&["7-Zip".into()], Install, true, |_| true, |_| true,
+        let r = queue_with_acceptance(&["7-Zip".into()], &[], Install, true, |_| true, |_| true,
             |_, _| Ok(checks.next().unwrap()), |p| {
                 assert!(p.args.contains(&"--accept-source-agreements".into()));
                 Ok(fake(true))
             }).unwrap();
         assert!(r[0].verified);
         assert_eq!(r[0].agreement, None);
+    }
+
+    #[test]
+    fn upgrades_catalog_external_package_by_exact_id_and_source() {
+        let external = vec![ExternalPackage {
+            name: "Vendor.ExternalTool".into(),
+            id: "Vendor.ExternalTool".into(),
+            source: "winget".into(),
+        }];
+        let mut checks = [
+            Some(package("1")),
+            Some(inventory::Package {
+                name: "Vendor.ExternalTool".into(),
+                id: "Vendor.ExternalTool".into(),
+                installed: "2".into(),
+                available: None,
+                source: Some("winget".into()),
+            }),
+        ]
+        .into_iter();
+        let r = queue_with_acceptance(
+            &[],
+            &external,
+            Upgrade,
+            false,
+            |_| true,
+            |_| true,
+            |id, source| {
+                assert_eq!((id, source), ("Vendor.ExternalTool", "winget"));
+                Ok(checks.next().unwrap())
+            },
+            |plan| {
+                assert_eq!(plan.name, "Vendor.ExternalTool");
+                assert_eq!(plan.args[0], "upgrade");
+                assert!(!plan.args.iter().any(|arg| arg.starts_with("--override")));
+                Ok(fake(true))
+            },
+        )
+        .unwrap();
+        assert!(r[0].verified);
+        assert_eq!(r[0].message, "Güncellendi · 1 → 2");
     }
 }
 

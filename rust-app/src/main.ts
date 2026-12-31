@@ -13,6 +13,7 @@ type Entry = { Name:string; Description:string; Category:string; Initial:string;
 type Catalog = { SchemaVersion:number; UpdatedAt:string; Categories:{Name:string; Display:string}[]; Applications:Entry[]; OfficialWebsites:Record<string,string> };
 type Operation = "install"|"upgrade"|"uninstall"|"download";
 type Plan = {name:string;id:string;source:string;args:string[]};
+type ExternalRef = {name:string;id:string;source:string};
 type ReadResult = {success:boolean;code:number|null;stdout:string;stderr:string};
 type Package = {name:string;id:string;installed:string;available:string|null;source:string|null};
 type Inventory = {winget_version:string|null;packages:Package[];complete:boolean;error:string|null};
@@ -50,6 +51,7 @@ const root=document.querySelector<HTMLDivElement>("#app")!;
 let catalog:Catalog|null=null, inventory:Inventory|null=null, scanning=false, category="", updatesView=prefs.start==="updates";
 const installSelection=new Set<string>();
 const updateSelection=new Set<string>();
+const externalSelection=new Set<string>();
 let selected=installSelection;
 let packageMap=new Map<string,Package>();
 let detailSequence=0, updateFilter:"all"|"update"|"review"|"hidden"="all";
@@ -143,6 +145,7 @@ function visibilityButton(p:Package,name:string){
   else{
    hiddenUpdates.set(p.id.toLowerCase(),p.available!);
    selected.delete(name);
+   externalSelection.delete(p.id.toLowerCase());
   }
   try{localStorage.setItem(hiddenKey,JSON.stringify([...hiddenUpdates]));}
   catch{showError("Gizleme tercihi yalnızca bu oturumda geçerli.");}
@@ -150,7 +153,7 @@ function visibilityButton(p:Package,name:string){
  },"visibility-toggle");
 }
 type HistoryResult={name:string;verified:boolean;message:string;code:number|null;agreement?:string|null};
-type HistoryEntry={id:string;time:number;operation:Operation;names:string[];acceptSource:boolean;results:HistoryResult[];log:string};
+type HistoryEntry={id:string;time:number;operation:Operation;names:string[];external:ExternalRef[];acceptSource:boolean;results:HistoryResult[];log:string};
 const historyKey="wingethub.history.v1";
 function loadHistory():HistoryEntry[]{
  try{
@@ -162,8 +165,9 @@ function loadHistory():HistoryEntry[]{
    return typeof e.id==="string"&&typeof e.time==="number"&&e.time<=Date.now()
     &&["install","upgrade","uninstall","download"].includes(String(e.operation))
     &&Array.isArray(e.names)&&e.names.every(n=>typeof n==="string")&&typeof e.log==="string"
+    &&(e.external===undefined||(Array.isArray(e.external)&&e.external.every(ref=>ref&&typeof ref.name==="string"&&typeof ref.id==="string"&&(ref.source==="winget"||ref.source==="msstore"))))
     &&Array.isArray(e.results)&&e.results.every(r=>r&&typeof r.name==="string"&&typeof r.verified==="boolean"&&typeof r.message==="string");
-  }).map(e=>({...e,acceptSource:Boolean(e.acceptSource)})).slice(0,20);
+  }).map(e=>({...e,external:Array.isArray(e.external)?e.external:[],acceptSource:Boolean(e.acceptSource)})).slice(0,20);
  }catch{return [];}
 }
 const history:HistoryEntry[]=loadHistory();
@@ -171,19 +175,20 @@ let historyStatus:HTMLElement|null=null;
 function saveHistory(){try{localStorage.setItem(historyKey,JSON.stringify(history.slice(0,20)));}catch{/* History remains in memory. */}}
 function setHistoryStatus(text:string){if(historyStatus?.isConnected)historyStatus.textContent=text;}
 function historyResultText(r:HistoryResult){const code=r.code?" · 0x"+(r.code>>>0).toString(16).toUpperCase():"";return (r.verified?"✓ ":"! ")+r.name+" · "+r.message+code;}
+function historyNames(entry:{names:string[];external:ExternalRef[]}){return [...entry.names,...entry.external.map(ref=>ref.name)].join(", ");}
 function historyExportText(entry:HistoryEntry){
- return ["WinGetHub işlem geçmişi","Zaman: "+new Date(entry.time).toLocaleString("tr-TR"),"İşlem: "+(verbs[entry.operation]??entry.operation),"Paketler: "+entry.names.join(", "),"Kaynak anlaşması: "+(entry.acceptSource?"kabul edildi":"kabul edilmedi"),"",...entry.results.map(historyResultText),"","--- Log ---",entry.log||""].join("\n");
+ return ["WinGetHub işlem geçmişi","Zaman: "+new Date(entry.time).toLocaleString("tr-TR"),"İşlem: "+(verbs[entry.operation]??entry.operation),"Paketler: "+historyNames(entry),"Kaynak anlaşması: "+(entry.acceptSource?"kabul edildi":"kabul edilmedi"),"",...entry.results.map(historyResultText),"","--- Log ---",entry.log||""].join("\n");
 }
 function historyDetail(){
  if(!history.length)return "Son işlemler ve loglar";
  const failed=history.filter(e=>e.results.some(r=>!r.verified)).length;
  return history.length+" işlem"+(failed?" · "+failed+" hata":"");
 }
-function recordHistory(operation:Operation,names:string[],acceptSource:boolean,results:Outcome[],log:string,error=""){
+function recordHistory(operation:Operation,names:string[],external:ExternalRef[],acceptSource:boolean,results:Outcome[],log:string,error=""){
  const clean:HistoryResult[]=results.length?results.map(r=>({name:r.name,verified:r.verified,message:r.message,code:r.code??null,agreement:r.agreement??null})):
-  error?[{name:names.join(", ")||"İşlem",verified:false,message:error,code:null,agreement:null}]:[];
+  error?[{name:historyNames({names,external})||"İşlem",verified:false,message:error,code:null,agreement:null}]:[];
  if(!clean.length)return;
- history.unshift({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),time:Date.now(),operation,names:[...names],acceptSource,results:clean,log:log.slice(-32000)});
+ history.unshift({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),time:Date.now(),operation,names:[...names],external:[...external],acceptSource,results:clean,log:log.slice(-32000)});
  history.splice(20);saveHistory();renderTools();
 }
 async function copyText(text:string){
@@ -209,7 +214,7 @@ function showHistory(){
    const item=el("article","","history-item"+(failedEntry?" failed":""));
    const head=el("div","","history-head");
    head.append(el("span",failedEntry?"HATA":"BAŞARILI","history-state "+(failedEntry?"error":"ok")),el("strong",verbs[entry.operation]??entry.operation),el("small",new Date(entry.time).toLocaleString("tr-TR"),"muted"));
-   item.append(head,el("p",entry.names.join(", "),"history-names"));
+   item.append(head,el("p",historyNames(entry),"history-names"));
    const results=el("div","","history-results");
    for(const r of entry.results){
     const row=el("div","","history-result");
@@ -233,12 +238,36 @@ function showHistory(){
 async function retryHistory(entry:HistoryEntry,acceptSource=entry.acceptSource){
  if(running){showQueue();return;}
  try{
-  const plans=await invoke<Plan[]>("plan_packages",{names:entry.names,operation:entry.operation,acceptSource});
+  const plans=await invoke<Plan[]>("plan_packages",{names:entry.names,external:entry.external,operation:entry.operation,acceptSource});
   if(!plans.length)throw Error("İşlem planı oluşturulamadı.");
   popup.close();
-  await startQueue(entry.names,entry.operation,plans,acceptSource);
+  await startQueue(entry.names,entry.operation,plans,acceptSource,entry.external);
  }catch(e){setHistoryStatus("İşlem başlatılamadı: "+String(e));}
 }
+function knownPackageId(id:string){return catalog?.Applications.some(a=>a.Id?.toLowerCase()===id.toLowerCase())??false;}
+function externalRef(p:Package):ExternalRef|null{
+ const source=p.source?.toLowerCase();
+ if(!p.id||!/^[A-Za-z0-9][A-Za-z0-9._+-]{0,199}$/.test(p.id)||!p.available||(source!=="winget"&&source!=="msstore"))return null;
+ return {name:p.name,id:p.id,source};
+}
+function externalSelectable(p:Package){
+ return prefs.external==="show"&&!!externalRef(p)&&updateKind(p)==="update"&&!hidden(p);
+}
+function selectedExternalPackages(){
+ if(!updatesView||!inventory)return [];
+ return inventory.packages.filter(p=>externalSelection.has(p.id.toLowerCase())&&!knownPackageId(p.id)&&externalSelectable(p));
+}
+function selectedExternalRefs(){
+ const refs:ExternalRef[]=[];
+ for(const p of selectedExternalPackages()){const ref=externalRef(p);if(ref)refs.push(ref);}
+ return refs;
+}
+function visibleExternalPackages(){
+ if(!updatesView||!inventory||prefs.external!=="show")return [];
+ const q=search.value.trim();
+ return inventory.packages.filter(p=>!knownPackageId(p.id)&&matchesUpdate(p)&&searchMatch(q,p.name,p.id));
+}
+function selectionTotal(){return selected.size+(updatesView?selectedExternalPackages().length:0);}
 function updateCounts(){
  let confirmed=0,review=0,concealed=0;
  const known=prefs.external==="hide"?new Set(catalog?.Applications.map(a=>a.Id?.toLowerCase())):null;
@@ -287,10 +316,11 @@ const grid=el("section","","cards");grid.setAttribute("aria-label","Uygulama lis
 const actions=el("footer","","actions");
 const total=button("","Seçilen uygulamaları göster",showSelection,"count");
 total.setAttribute("aria-haspopup","dialog");
-const clear=button("","Seçimi temizle",()=>{selected.clear();render();},"quiet");
+const clear=button("","Seçimi temizle",()=>{selected.clear();if(updatesView)externalSelection.clear();render();},"quiet");
 clear.append(glyph("close"));
 const all=button("Görünenleri seç","Görünen uygun paketleri seç",()=>{
  for(const a of visibleEntries())if(selectable(a))selected.add(a.Name);
+ if(updatesView)for(const p of visibleExternalPackages())if(externalSelectable(p))externalSelection.add(p.id.toLowerCase());
  render();
 },"quiet");
 const cache=button("","Önbellek klasörünü aç",()=>openTool("cache"),"folder");
@@ -299,7 +329,7 @@ const download=button("Önbelleğe indir","Önbelleğe indir",()=>showPlan([...s
 download.prepend(glyph("download"));
 const install=button("Kur","Seçilenleri kur",()=>showPlan([...selected],"install"),"primary");
 install.prepend(glyph("install"));
-const upgrade=button("Seçilenleri güncelle","Seçilenleri güncelle",()=>showPlan([...selected],"upgrade"),"primary");
+const upgrade=button("Seçilenleri güncelle","Seçilenleri güncelle",()=>showPlan([...selected],"upgrade",selectedExternalRefs()),"primary");
 upgrade.prepend(glyph("refresh"));
 actions.append(total,clear,all,cache,download,install);
 scanBar.append(scanNote,notice);
@@ -558,20 +588,21 @@ function renderNav(){
 }
 function showSelection(){
  const entries=catalog?.Applications.filter(a=>selected.has(a.Name))??[];
- if(!entries.length){popup.close();return;}
+ const external=updatesView?selectedExternalPackages():[];
+ if(!entries.length&&!external.length){popup.close();return;}
  const list=el("div","","selection-list");
  const summary=el("div","","selection-summary");
  const count=el("strong");
  const caption=el("span");
  const action=updatesView?"upgrade":"install";
  const review=button(updatesView?"Güncellemeleri incele":"Kurulumu incele","İşlem planını incele",
-  ()=>void showPlan([...selected],action),"primary");
+  ()=>void showPlan([...selected],action,updatesView?selectedExternalRefs():[]),"primary");
  review.append(glyph("arrow"));
  const mark=el("span","","selection-mark");
  mark.append(glyph("check"));
  summary.append(mark,count,caption);
  function updateSummary(){
-  count.textContent=selected.size+" uygulama";
+  count.textContent=selectionTotal()+" uygulama";
   caption.textContent=updatesView?"Güncelleme için seçildi":"Kurulum için seçildi";
  }
  updateSummary();
@@ -589,33 +620,62 @@ function showSelection(){
    selected.delete(a.Name);
    item.remove();
    render();
-   if(!selected.size){popup.close();return;}
+   if(!selectionTotal()){popup.close();return;}
    updateSummary();
    next?.querySelector("button")?.focus();
   },"icon-button");
   item.append(logo(a),copy,el("span",source(a),"selection-source"),remove);
   list.append(item);
  }
+ for(const p of external){
+  const item=el("div","","selection-item");
+  const copy=el("div");
+  const subtitle=el("small","","selection-subtitle");
+  const ref=externalRef(p);
+  subtitle.append(el("span","Katalog dışı","selection-category"),
+   el("span",(ref?.source==="msstore"?"Microsoft Store · ":"WinGet · ")+p.id,"selection-description"));
+  copy.append(el("strong",p.name),subtitle);
+  item.addEventListener("mouseenter",()=>item.classList.add("show-description"));
+  item.addEventListener("mouseleave",()=>item.classList.remove("show-description"));
+  const remove=button("×",p.name+" seçimini kaldır",()=>{
+   const next=item.nextElementSibling??item.previousElementSibling;
+   externalSelection.delete(p.id.toLowerCase());
+   item.remove();
+   render();
+   if(!selectionTotal()){popup.close();return;}
+   updateSummary();
+   next?.querySelector("button")?.focus();
+  },"icon-button");
+  const mark=el("span","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));
+  item.append(mark,copy,el("span",ref?.source==="msstore"?"Microsoft Store":"WinGet","selection-source"),remove);
+  list.append(item);
+ }
  const footer=panelActions(button("Seçimi temizle","Tüm seçimleri temizle",()=>{
-  selected.clear();render();popup.close();
+  selected.clear();if(updatesView)externalSelection.clear();render();popup.close();
  },"quiet"),review);
  systemPopup("Seçilen uygulamalar",summary,list,footer);
  popup.classList.add("selection-window");
 }
 function setSelection(){
  const chosen=catalog?.Applications.filter(a=>selected.has(a.Name))??[];
- total.disabled=!chosen.length;
- total.setAttribute("aria-label","Seçilen uygulamaları göster · "+chosen.length);
- total.replaceChildren(el("strong",String(chosen.length)),el("span",chosen.length?"Seçili":"Uygulama seç"));
- if(chosen.length){
+ const external=updatesView?selectedExternalPackages():[];
+ const count=chosen.length+external.length;
+ total.disabled=!count;
+ total.setAttribute("aria-label","Seçilen uygulamaları göster · "+count);
+ total.replaceChildren(el("strong",String(count)),el("span",count?"Seçili":"Uygulama seç"));
+ if(count){
   const stack=el("div","","selection-stack");
   for(const a of chosen.slice(0,3))stack.append(logo(a));
+  for(const p of external){
+   if(stack.childElementCount>=3)break;
+   const mark=el("span","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));stack.append(mark);
+  }
   total.append(stack,glyph("arrow"));
  }
- clear.disabled=!chosen.length;
- download.disabled=!chosen.length||running;
+ clear.disabled=!count;
+ download.disabled=!count||running;
  install.disabled=scanning||running||!chosen.some(a=>eligible(a,"install"));
- upgrade.disabled=scanning||running||!chosen.some(a=>eligible(a,"upgrade"));
+ upgrade.disabled=scanning||running||!(chosen.some(a=>eligible(a,"upgrade"))||external.length>0);
  install.hidden=download.hidden=cache.hidden=updatesView;
 }
 function renderStats(){
@@ -659,6 +719,8 @@ function render(){
    if(!eligible(app,"install"))installSelection.delete(app.Name);
    if(!eligible(app,"upgrade"))updateSelection.delete(app.Name);
   }
+  const viableExternal=new Set((inventory?.packages??[]).filter(externalSelectable).map(p=>p.id.toLowerCase()));
+  for(const id of [...externalSelection])if(!viableExternal.has(id))externalSelection.delete(id);
  }
  renderStats();renderControls();
  const vis=visibleEntries();categoryTitle.textContent=updatesView?"Güncelleme Merkezi":search.value.trim()?"Katalogda arama":category||"Tüm uygulamalar";
@@ -693,16 +755,38 @@ function render(){
   const tick=el("span","","selection-tick");tick.append(glyph("check"));mark.append(tick);
   card.append(mark,content,row);grid.append(card);
  }
- if(updatesView&&inventory&&prefs.external==="show"){
-   const known=new Set(catalog.Applications.map(a=>a.Id?.toLowerCase()));
-   for(const p of inventory.packages.filter(p=>matchesUpdate(p)&&!known.has(p.id.toLowerCase())&&(searchMatch(search.value,p.name,p.id)))){
-    renderedRows++;
-    const row=el("article","","app-card update-card external");const content=el("div","","app-content");content.append(el("h2",p.name),el("p","Katalog dışı · "+p.id,"muted"),versionPair(p),visibilityButton(p,p.name));const mark=el("div","","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));row.append(mark,content,hidden(p)?el("span","GİZLENDİ","state unknown"):el("span",labels[updateKind(p)!],"state "+updateKind(p)));grid.append(row);
+if(updatesView){
+  for(const p of visibleExternalPackages()){
+   renderedRows++;
+   const card=el("article","","app-card update-card external");
+   const content=el("div","","app-content");
+   content.append(el("h2",p.name),el("p","Katalog dışı · "+p.id,"muted"),versionPair(p),visibilityButton(p,p.name));
+   const mark=el("div","","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));
+   const row=el("div","","card-actions");
+   row.append(hidden(p)?el("span","GİZLENDİ","state unknown"):el("span",labels[updateKind(p)!],"state "+updateKind(p)));
+   const canSelect=externalSelectable(p);
+   card.classList.toggle("chosen",canSelect&&externalSelection.has(p.id.toLowerCase()));
+   if(canSelect){
+    const check=el("input");check.type="checkbox";check.checked=externalSelection.has(p.id.toLowerCase());
+    check.setAttribute("aria-label",p.name+" seç");
+    check.onchange=()=>{
+     if(check.checked)externalSelection.add(p.id.toLowerCase());else externalSelection.delete(p.id.toLowerCase());
+     card.classList.toggle("chosen",check.checked);
+     if(filter==="selected")render();else{setSelection();renderControls();}
+    };
+    row.append(check);card.classList.add("selectable");
+    card.addEventListener("click",event=>{
+     if(!(event.target instanceof Element)||event.target.closest("button,input,select,a,label,details,summary"))return;
+     if(window.getSelection()?.type==="Range")return;
+     check.click();
+    });
    }
- }
+   card.append(mark,content,row);grid.append(card);
+  }
+}
  if(updatesView)status.textContent=renderedRows+" paket";
  if(!renderedRows)grid.append(el("p",updatesView?(scanning?"Güncellemeler taranıyor…":"Bu görünümde paket bulunamadı."):"Eşleşen uygulama bulunamadı.","empty-state"));
- all.disabled=!vis.some(selectable);setSelection();
+all.disabled=!(vis.some(selectable)||(updatesView&&visibleExternalPackages().some(externalSelectable)));setSelection();
 }
 const inventoryKey="wingethub.inventory.v1";
 let scannedAt=0;
@@ -899,20 +983,21 @@ function eligible(a:Entry,op:Operation){
  if(op==="upgrade")return state(a)==="update";
  return op==="download"?state(a)==="missing":!!record(a);
 }
-async function showPlan(names:string[],operation:Operation){
- if(!names.length)return;
+async function showPlan(names:string[],operation:Operation,external:ExternalRef[]=[]){
+ const requests=operation==="upgrade"?external.filter((ref,index,list)=>list.findIndex(item=>item.id.toLowerCase()===ref.id.toLowerCase())===index):[];
+ if(!names.length&&!requests.length)return;
  if(running){showQueue();return;}
  if(drawer.open)drawer.close();
  const pending=el("p","Paketler kontrol ediliyor…");
  openPopup("İşlem planı",pending);
  if(scanning&&operation!=="download"){pending.textContent="Tarama devam ediyor. Tamamlandığında tekrar deneyin.";return;}
  const targets=names.filter(name=>catalog?.Applications.some(a=>a.Name===name&&eligible(a,operation)));
- if(!targets.length){
+ if(!targets.length&&!requests.length){
   pending.textContent=operation==="upgrade"?"Sürümü bilinen ve güncellemesi olan bir paket seçin.":operation==="uninstall"?"Kaldırmak için kurulu bir paket seçin.":"Kurulum için kurulu olmadığı doğrulanan bir paket seçin.";
   return;
  }
  try{
-   const plans=await invoke<Plan[]>("plan_packages",{names:targets,operation,acceptSource:false});
+   const plans=await invoke<Plan[]>("plan_packages",{names:targets,external:requests,operation,acceptSource:false});
   if(!popup.open||!pending.isConnected)return;
   const skipped=names.length-targets.length;
    const warning=(operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Kaldırma işlemi hemen başlayacak.":"Paketler sırayla işlenecek. Yönetici izni istenebilir.")+" WinGet kaynak anlaşmalarını otomatik kabul etmez; gerekirse işlem sonrası onay istenir.";
@@ -928,7 +1013,7 @@ async function showPlan(names:string[],operation:Operation){
   const proceed=button(verbs[operation]+" →","İşlemi başlat",()=>{
    if(running||!proceed.isConnected||!popup.open)return;
    if(scanning&&operation!=="download"){popupBody.replaceChildren(diagnostics("Tarama tamamlandığında planı yeniden açın."));return;}
-   proceed.disabled=true;popup.close();void startQueue(targets,operation,plans,false);
+   proceed.disabled=true;popup.close();void startQueue(targets,operation,plans,false,requests);
   },operation==="uninstall"?"danger":"primary");
   popupBody.append(panelActions(button("Vazgeç","İşlemden vazgeç",()=>popup.close()),proceed));
  }catch(e){if(pending.isConnected)pending.textContent=String(e);}
@@ -946,7 +1031,7 @@ function terminalLogo(name:string){
  }
  return icon;
 }
-async function startQueue(names:string[],operation:Operation,plans:Plan[],acceptSource=false){
+async function startQueue(names:string[],operation:Operation,plans:Plan[],acceptSource=false,external:ExternalRef[]=[]){
  running=true;setSelection();sync.disabled=true;notice.hidden=false;notice.textContent="Kuyruğu göster";
  const line=el("p","İşlem başlatılıyor…");
  line.setAttribute("role","status");
@@ -986,13 +1071,14 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[],accept
   });
   refresh=operation!=="download";
   if(refresh)clearScanCache();
-   const results=await invoke<Outcome[]>("execute_packages",{names,operation,acceptSource,progress,output});
+   const results=await invoke<Outcome[]>("execute_packages",{names,external,operation,acceptSource,progress,output});
    recordedResults=results;
   changed=results.map(r=>r.name);
   if(refresh&&!changed.length)saveInventory();
   refresh=refresh&&changed.length>0;
   const done=results.filter(r=>r.verified);
   for(const r of done)(operation==="upgrade"?updateSelection:installSelection).delete(r.name);
+  if(operation==="upgrade")for(const r of done)for(const ref of external)if(ref.name===r.name)externalSelection.delete(ref.id.toLowerCase());
    const remaining=plans.length-results.length;
    queueTitle.textContent=!results.length?"İşlem iptal edildi":remaining?"Kuyruk durdu":done.length===results.length?"İşlem tamamlandı":"İşlem doğrulanamadı";
    line.textContent=done.length+" / "+plans.length+" tamamlandı";
@@ -1016,20 +1102,20 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[],accept
    if(operation==="download")controls.append(button("Önbelleği aç","İndirilen dosyaları göster",()=>openTool("cache")));
    if(needsAgreement&&!acceptSource){
     controls.append(button("Kapat","Sonucu kapat",()=>queueDialog.close()));
-    controls.append(button("Anlaşmaları kabul et ve yeniden dene","WinGet kaynak anlaşmalarını kabul edip işlemi yeniden dene",()=>void retryWithAgreements(names,operation),"primary"));
+    controls.append(button("Anlaşmaları kabul et ve yeniden dene","WinGet kaynak anlaşmalarını kabul edip işlemi yeniden dene",()=>void retryWithAgreements(names,operation,external),"primary"));
    }else controls.append(button("Kapat","Sonucu kapat",()=>queueDialog.close(),"primary"));
   queueBody.replaceChildren(screen,controls);
   log.scrollTop=log.scrollHeight;
-  if(recordedResults.length||recordedError)recordHistory(operation,names,acceptSource,recordedResults,historyLog,recordedError);
-  if(refresh)void refreshChanged(changed);else render();
+  if(recordedResults.length||recordedError)recordHistory(operation,names,external,acceptSource,recordedResults,historyLog,recordedError);
+  if(refresh){if(external.length)void scan(true);else void refreshChanged(changed);}else render();
  }
 }
-async function retryWithAgreements(names:string[],operation:Operation){
+async function retryWithAgreements(names:string[],operation:Operation,external:ExternalRef[]=[]){
  if(running)return;
  try{
-  const plans=await invoke<Plan[]>("plan_packages",{names,operation,acceptSource:true});
+  const plans=await invoke<Plan[]>("plan_packages",{names,external,operation,acceptSource:true});
   if(!plans.length)throw Error("Kaynak anlaşmalarıyla plan oluşturulamadı.");
-  await startQueue(names,operation,plans,true);
+  await startQueue(names,operation,plans,true,external);
  }catch(e){showError(e);}
 }
 search.oninput=()=>{filter="all";render();grid.scrollTop=0;};

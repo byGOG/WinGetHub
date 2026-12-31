@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.17 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.18 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -35,7 +35,7 @@ $p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGet
 
 - **Keşfet** — 21 kategorideki 155 kaydı uygulama adına veya paket kimliğine göre ara. Renkli kategori simgeleri, uygulama logoları, liste ve kart görünümü.
 - **Kur** — Kurulu olmayan uygulamaları seç ve işlem planını gözden geçir. **Önbelleğe indir** ile desteklenen yükleyicileri kurmadan sakla.
-- **Güncelle** — Güncelleme Merkezi'nde kurulu ve sunulan sürümleri incele. İstemediğin sürümleri gizle, sonra yeniden göster. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
+- **Güncelle** — Güncelleme Merkezi'nde kurulu ve sunulan sürümleri incele. Katalog dışı kurulu paketler de WinGet kimliği ve kaynağı doğrulanarak seçilip güncellenebilir. İstemediğin sürümleri gizle, sonra yeniden göster. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
 - **App Installer desteği** — App Installer artık katalog içi bir paket; güncellemesi Güncelleme Merkezi'nden seçilip uygulanabilir.
 - **Takip et** — WinGet komutunu, canlı çıktıyı, ilerlemeyi ve çıkış kodunu işlem penceresinde izle. Seri kuyruğu durdurabilirsin.
 - **Geçmiş** — Son 20 paket işlemi zamanı, sonucu ve loguyla bu cihazda saklanır. Başarısız işlemler **Tekrar dene** ile yeniden çalıştırılabilir; loglar panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` klasörüne kaydedilebilir.
@@ -64,7 +64,7 @@ Sol alttaki araç menüsünde Güncelleme Merkezi, Microsoft Defender, UAC Ayarl
 - İşlem başarısız olursa veya sonuç doğrulanamazsa kuyruk durur; önceki değişiklikler geri alınmaz.
 - Katalogdaki PowerShell betikleri otomatik çalıştırılmaz. **Çalıştır** ek onay penceresi göstermez; sonucu PowerShell penceresinde takip et.
 - WinGetHub yürütme ilkesini değiştirmez. Üçüncü taraf betikleri ve ek indirmeleri değerlendirmek kullanıcıya aittir.
-- Katalog dışı güncellemeler Güncelleme Merkezi'nde salt okunur gösterilir; App Installer katalog içi olduğu için güncellenebilir.
+- Katalog dışı güncellemeler Güncelleme Merkezi'nde **Katalog dışı** etiketiyle listelenir. Kurulu sürümü bilinen ve kaynağı `winget` veya `msstore` olan paketler seçilip güncellenebilir; Rust kimliği ve kaynağı doğrular, WinGet argümanlarını kendisi üretir. App Installer katalog içi bir paket olarak aynı akışı kullanır.
 
 > [!IMPORTANT]
 > Onayladığın kurulum, güncelleme ve kaldırma işlemleri bilgisayarında değişiklik yapar. İnternet betikleri ek kod indirebilir ve kalıcı değişiklik yapabilir.

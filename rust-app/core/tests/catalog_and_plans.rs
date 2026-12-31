@@ -1,5 +1,5 @@
 use std::path::Path;
-use wingethub_core::{read_args, safe_url, valid_id, Catalog, Operation, ReadOperation};
+use wingethub_core::{read_args, safe_url, valid_id, Catalog, ExternalPackage, Operation, ReadOperation};
 
 #[test]
 fn real_catalog_is_compatible() {
@@ -99,6 +99,47 @@ fn source_agreement_flag_is_opt_in() {
         assert!(accepted[0].args.contains(&"--accept-source-agreements".into()));
         assert!(!accepted[0].args.contains(&"--accept-package-agreements".into()));
     }
+}
+
+#[test]
+fn catalog_external_upgrades_use_validated_id_and_source() {
+    let c = Catalog::bundled().unwrap();
+    let dir = Path::new("cache");
+    let external = ExternalPackage {
+        name: "Taşınabilir Araç".into(),
+        id: "Vendor.ExternalTool".into(),
+        source: "winget".into(),
+    };
+    let plans = c
+        .plan_requests(&[], std::slice::from_ref(&external), Operation::Upgrade, dir, false)
+        .unwrap();
+    assert_eq!(plans.len(), 1);
+    assert_eq!(plans[0].name, "Taşınabilir Araç");
+    assert_eq!(
+        plans[0].args,
+        ["upgrade", "--id", "Vendor.ExternalTool", "--exact", "--source", "winget", "--disable-interactivity"]
+    );
+    assert!(c
+        .plan_requests(&["7-Zip".into()], std::slice::from_ref(&external), Operation::Upgrade, dir, false)
+        .unwrap()
+        .iter()
+        .any(|plan| plan.id == "7zip.7zip"));
+    let accepted = c
+        .plan_requests(&[], std::slice::from_ref(&external), Operation::Upgrade, dir, true)
+        .unwrap();
+    assert!(accepted[0].args.contains(&"--accept-source-agreements".into()));
+    assert!(c
+        .plan_requests(&[], &[ExternalPackage { source: "evil".into(), ..external.clone() }], Operation::Upgrade, dir, false)
+        .is_err());
+    assert!(c
+        .plan_requests(&[], &[ExternalPackage { id: "--override".into(), ..external.clone() }], Operation::Upgrade, dir, false)
+        .is_err());
+    assert!(c
+        .plan_requests(&[], std::slice::from_ref(&external), Operation::Install, dir, false)
+        .is_err());
+    assert!(c
+        .plan_requests(&[], &[], Operation::Upgrade, dir, false)
+        .is_err());
 }
 
 #[test]

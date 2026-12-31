@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.17
+# WinGetHub 0.6.18
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
@@ -41,7 +41,7 @@ Sürüm yalnızca `package.json` içinde tutulur. `npm run version:sync` türeti
 
 Sol panelde yalnızca kategoriler kaydırılır; sistem araçları altta sabit kalır. WinGet paneli açıldığında yalnızca sürüm kontrol edilir. Komut bulunamazsa veya sürüm doğrulanamazsa yardım adımları gösterilir.
 
-Güncelleme Merkezi, WinGet'in sürüm bilgisi olan güncellemelerini ve kurulu sürümü bilinmeyen paketleri ayrı gösterir. Sürümü belirsiz paketler kesin güncelleme sayısına eklenmez. Özet kartlar ve filtreler yalnızca tarama verisini kullanır. Ön yüz sınıflandırma testleri: `npm test`.
+Güncelleme Merkezi, WinGet'in sürüm bilgisi olan güncellemelerini ve kurulu sürümü bilinmeyen paketleri ayrı gösterir. Katalog dışı kurulu paketler de **Katalog dışı** etiketiyle listelenir ve kurulu sürümü biliniyorsa seçilip güncellenebilir. Sürümü belirsiz paketler kesin güncelleme sayısına eklenmez. Özet kartlar ve filtreler yalnızca tarama verisini kullanır. Ön yüz sınıflandırma testleri: `npm test`.
 
 ## Paket merkezi
 
@@ -51,10 +51,10 @@ Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştı
 
 ### İşlem akışı
 
-Tarama bitince uygulamaları seçip Kur veya Önbelleğe indir düğmesini kullanın. Güncelleme Merkezi seçilenleri günceller. Kart üzerindeki çöp kutusu tek uygulamayı kaldırmak için plan açar. WinGet komutu, standart çıktı ve hata mesajları salt okunur bir panelde gösterilir. Panel gizlenirse alt çubuktan yeniden açılabilir.
+Tarama bitince uygulamaları seçip Kur veya Önbelleğe indir düğmesini kullanın. Güncelleme Merkezi seçilenleri günceller; katalog dışı kartlar da aynı seçim ve plan akışına katılır. Kart üzerindeki çöp kutusu tek uygulamayı kaldırmak için plan açar. WinGet komutu, standart çıktı ve hata mesajları salt okunur bir panelde gösterilir. Panel gizlenirse alt çubuktan yeniden açılabilir.
 
 İndirilen dosyalar %LOCALAPPDATA%\WinGetHub\packages altında paket kimliğine göre ayrılır. WinGet başarı kodu ve klasörde boş olmayan dosya aranır. WinGetHub ayrıca bir imza doğrulaması yapmaz. Önbellekten çevrimdışı kurulum sunulmaz. Uygun olmayan seçimler atlanır. Ek paketler dahil listeyi inceleyin. İşlem planındaki **İşlemi başlat** düğmesi tek onaydır; ayrı bir yerel onay penceresi açılmaz. Onaydan önce WinGet paketlerde değişiklik yapmaz.
 
-Kuyruk seri ilerler. WinGetHub kaynak veya paket sözleşmelerini kendiliğinden kabul etmez. Anlaşma gereken paketler başarısız olabilir. WinGet veya yükleyici yönetici izni isteyebilir. Kalanları durdur düğmesi çalışan paketin bitmesini bekler. Pencereyi gizlemek kuyruğu durdurmaz. İlk hata ya da doğrulanamayan sonuç kalan işlemleri durdurur. Önceki değişiklikler geri alınmaz. İşlem sonrasında yalnızca işlem gören katalog paketlerinin durumu yenilenir. Bu yenileme tam tarama süresini uzatmaz.
+Kuyruk seri ilerler. WinGetHub kaynak veya paket sözleşmelerini kendiliğinden kabul etmez. Anlaşma gereken paketler başarısız olabilir. WinGet veya yükleyici yönetici izni isteyebilir. Kalanları durdur düğmesi çalışan paketin bitmesini bekler. Pencereyi gizlemek kuyruğu durdurmaz. İlk hata ya da doğrulanamayan sonuç kalan işlemleri durdurur. Önceki değişiklikler geri alınmaz. İşlem sonrasında katalog paketlerinde yalnızca işlem görenlerin durumu yenilenir; katalog dışı güncellemelerde tam tarama yapılır.
 
 Kartın adına, logosuna veya boş bölümüne tıklamak seçimi değiştirir. Düğmeler ve onay kutusu bağımsız çalışır. Güncelleme Merkezi'nde **Bu sürümü gizle** sunulan sürümü sayaçtan ve güncelleme seçiminden çıkarır. **Gizlenenler → Yeniden göster** ile geri alınabilir. Tercih yereldir ve farklı bir sürüm sunulduğunda yeni güncelleme görünür.

@@ -8,6 +8,7 @@ let probe="ready",directRuns=[];
 let attempts=[],scans=0,firefoxChecks=0,checks=0;
 let releaseTag="v0.6.14",releaseOpened=false;
 let requireAgreement=false,acceptedRuns=0;
+let externalRuns=0;
 const nativeFetch=window.fetch.bind(window);
 window.fetch=async (input,init)=>{
  const url=typeof input==="string"?input:input instanceof URL?input.href:String(input.url);
@@ -27,22 +28,30 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   if(!args.name||typeof args.elevated!=="boolean"||Object.keys(args).length!==2)throw Error("Invalid direct script request");
   directRuns.push({name:args.name,elevated:args.elevated});return true;
  }
- if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation,...(args.acceptSource?["--accept-source-agreements"]:[])]}));
+ if(command==="plan_packages"){
+  const plans=args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation,...(args.acceptSource?["--accept-source-agreements"]:[])]}));
+  for(const ref of args.external??[])plans.push({name:ref.name,id:ref.id,source:ref.source,args:[args.operation,...(args.acceptSource?["--accept-source-agreements"]:[])]});
+  return plans;
+ }
  if(command==="execute_packages"){
+  const external=args.external??[];
+  const allNames=[...(args.names??[]),...external.map(ref=>ref.name)];
+  const firstId=args.names?.length?"Google.Chrome":(external[0]?.id??"Google.Chrome");
   attempts.push(args.operation);
   if(args.operation==="uninstall")return [];
   if(requireAgreement&&!args.acceptSource){
    requireAgreement=false;
    args.output.onmessage("The source requires the current machine's default source agreements to be accepted. Use --accept-source-agreements.\n");
-   return [{name:args.names[0],verified:false,message:"WinGet işlemi tamamlayamadı. The source requires the current machine's default source agreements to be accepted. Use --accept-source-agreements.",code:1,agreement:"source"}];
+   return [{name:allNames[0],verified:false,message:"WinGet işlemi tamamlayamadı. The source requires the current machine's default source agreements to be accepted. Use --accept-source-agreements.",code:1,agreement:"source"}];
   }
   if(args.acceptSource)acceptedRuns++;
+  if(external.length)externalRuns++;
   args.progress.onmessage(0);
-  args.output.onmessage("> winget "+args.operation+" --id Google.Chrome\r");
+  args.output.onmessage("> winget "+args.operation+" --id "+firstId+"\r");
   args.output.onmessage("\n%50 <b>çıktı</b>\nSuccess");
   args.output.onmessage("fully installed\nÇıkış kodu: 0\n");
   await new Promise(resolve=>setTimeout(resolve,10));
-  return args.names.map(name=>({name,verified:true,message:"Örnek sonuç",code:0}));
+  return allNames.map(name=>({name,verified:true,message:"Örnek sonuç",code:0}));
  }
  if(command==="catalog"){
   const data={...await (await fetch("/fixture.json")).json(),UpdatedAt:"2026-04-17"};
@@ -371,6 +380,7 @@ try {
  assert(installerPng.getUint32(0)===0x89504e47&&installerPng.getUint32(16)===256&&installerPng.getUint32(20)===256,"Wrong App Installer logo");
  const externalFallback=find(".update-card.external .update-fallback");
  assert(externalFallback&&externalFallback.querySelector("svg")&&!externalFallback.textContent.includes("↻"),"External update fallback icon");
+ assert(externalFallback.closest(".update-card").querySelector('input[aria-label="Taşınabilir Araç seç"]'),"External update cannot be selected");
  const updateCard=()=>[...document.querySelectorAll(".update-card")].find(c=>c.querySelector("h2")?.textContent==="Google Chrome");
  assert(!updateCard().querySelector("input").checked,"Install selection leaked into updates");
  updateCard().click();
@@ -457,6 +467,19 @@ try {
  for(let n=0;n<100&&(!find("dialog[open]")||!find("dialog[open]").innerText.includes("Örnek sonuç"));n++)await new Promise(resolve=>setTimeout(resolve,25));
  assert(acceptedRuns===beforeHistoryRetry+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"History retry failed");
  backdrop(find("dialog[open]"));
+ find('button[aria-label="Güncelleme Merkezi"]').click();
+ const externalCard=[...document.querySelectorAll(".update-card.external")].find(card=>card.querySelector("h2")?.textContent==="Taşınabilir Araç");
+ const externalCheck=externalCard?.querySelector('input[aria-label="Taşınabilir Araç seç"]');
+ assert(externalCheck&&!externalCheck.checked,"External update checkbox missing");
+ externalCheck.click();
+ assert(externalCard.classList.contains("chosen")&&!find('button[aria-label="Seçilenleri güncelle"]').disabled,"External update cannot be chosen");
+ await openPlan("upgrade");
+ proceed().click();
+ for(let n=0;n<100&&externalRuns===0;n++)await new Promise(resolve=>setTimeout(resolve,25));
+ for(let n=0;n<100&&(!find("dialog[open]")||!find("dialog[open]").innerText.includes("Örnek sonuç"));n++)await new Promise(resolve=>setTimeout(resolve,25));
+ assert(externalRuns===1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"External update failed");
+ backdrop(find("dialog[open]"));
+ for(let n=0;n<100&&find(".sync").disabled;n++)await new Promise(resolve=>setTimeout(resolve,25));
  document.body.dataset.result="pass";
 }catch(e){document.body.dataset.failure=String(e);}
 </script></html>
