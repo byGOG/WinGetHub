@@ -5,53 +5,103 @@
 
 **Windows 10 / 11 · x64 · Türkçe · 0.6.12 önizleme**
 
-[Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
+[Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
 </div>
 
 ## Windows için indir
 
-1. GitHub hesabınla oturum aç ve [WinGetHub derlemelerine](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) git.
-2. Yeşil onay işaretli en yeni çalıştırmayı aç. **Artifacts** bölümünden **WinGetHub-Windows** arşivini indir.
-3. ZIP dosyasını bir klasöre çıkar ve **WinGetHub.exe** dosyasını aç. Yönetici olarak başlatman gerekmez.
+### PowerShell ile tek komut
 
-Bu önizleme için WebView2 gerekir. Paket işlemleri için WinGet kullanılır. GitHub Actions arşivlerinin süresi dolabilir. İndirme görünmüyorsa [Windows derleme rehberini](rust-app/README.md) kullanabilirsin.
+PowerShell'i aç ve aşağıdaki satırı çalıştır. WinGetHub son sürümü indirilir ve hemen açılır:
+
+```powershell
+$p = "$env:TEMP\WinGetHub.exe"; Invoke-WebRequest "https://github.com/byGOG/WinGetHub/releases/latest/download/WinGetHub.exe" -OutFile $p; Start-Process $p
+```
+
+`curl.exe` ile daha hızlı indirmek istersen:
+
+```powershell
+$p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGetHub/releases/latest/download/WinGetHub.exe" -o $p; Start-Process $p
+```
+
+### Elle indir
+
+[Son sürümü](https://github.com/byGOG/WinGetHub/releases/latest) aç, **WinGetHub.exe** dosyasını indir ve çift tıkla. Kurulum ve yönetici izni gerekmez. Taşınabilir tek dosyadır; istediğin klasöre kopyalayabilirsin.
+
+Önizleme derlemeleri imzasızdır. Windows SmartScreen uyarısı gösterirse **Ek bilgi → Yine de çalıştır** seçeneğini kullan.
+
+### Gereksinimler
+
+- Windows 10 veya Windows 11 (x64)
+- WebView2 Runtime (Windows 11'de genellikle hazırdır; Windows 10'da Microsoft Edge WebView2 Runtime gerekebilir)
+- WinGet / App Installer
+
+## Özellikler
+
+- **Keşfet** — 21 kategorideki 155 kaydı uygulama adına veya paket kimliğine göre ara. Renkli kategori simgeleri, uygulama logoları, liste ve kart görünümü.
+- **Kur** — Kurulu olmayan uygulamaları seç ve işlem planını gözden geçir. **Önbelleğe indir** ile desteklenen yükleyicileri kurmadan sakla.
+- **Güncelle** — Güncelleme Merkezi'nde kurulu ve sunulan sürümleri incele. İstemediğin sürümleri gizle, sonra yeniden göster. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
+- **App Installer desteği** — App Installer artık katalog içi bir paket; güncellemesi Güncelleme Merkezi'nden seçilip uygulanabilir.
+- **Takip et** — WinGet komutunu, canlı çıktıyı, ilerlemeyi ve çıkış kodunu işlem penceresinde izle. Seri kuyruğu durdurabilirsin.
+- **PowerShell betikleri** — **Betikler & Otomasyon** bölümünde **Çalıştır**, katalogdaki komutu (ör. `irm https://get.activated.win | iex`) ayrı bir Windows PowerShell penceresinde doğrudan başlatır. Yönetici olarak çalıştırma uygulama ayrıntısından yapılır.
+- **Kişiselleştirme** — Beş tema, altı vurgu rengi, kart sıklığı, simge ve yazı boyutu, animasyon, terminal teması, açılış sayfası, arka plan ışıması ve renkli/sade araç kartları. Ayarlar bu cihazda saklanır.
 
 ## Kişiselleştirme
 
-**Ayarlar** bölümünü sol menüden veya **Ctrl + ,** ile aç. Beş tema ve altı vurgu renginden birini seç. Kart sıklığını, uygulama simgelerini, kart yazılarını, animasyonları ve terminal temasını değiştirebilirsin. Ayrıca arka plan ışımasını, araç kartlarının renkli veya sade görünümünü, açılışta otomatik taramayı ve katalog dışı güncellemelerin gösterimini yönetebilirsin. Hızlı işlemler bölümünden önbellek klasörünü açabilir, tarama önbelleğini temizleyebilir veya gizlenen güncellemeleri sıfırlayabilirsin. Görünüm hemen uygulanır. Açılış tercihleri bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar.
+**Ayarlar** bölümünü sol menüden veya **Ctrl + ,** ile aç. Panel ikonlu bölümlere ayrılmıştır:
 
-## İlk kullanım
+- **Görünüm** — Tema, vurgu rengi ve kart sıklığı.
+- **Davranış** — Açılışta tarama (otomatik veya yalnızca önbellek), katalog dışı güncellemeleri gösterme/gizleme, açılış sayfası, arka plan ışıması ve araç kartları (renkli/sade).
+- **Okunabilirlik** — Uygulama simgeleri, kart yazıları, animasyonlar ve terminal teması.
+- **Hızlı işlemler** — Önbellek klasörünü aç, tarama önbelleğini temizle, gizlenen güncellemeleri sıfırla.
 
-- **Keşfet** — 21 kategorideki 155 kaydı uygulama adına veya paket kimliğine göre ara. Liste ve kart görünümü arasında geçiş yap.
-- **Kur** — Kurulu olmayan uygulamaları seç, listeyi gözden geçir ve işlemi onayla. **Önbelleğe indir** ile desteklenen yükleyicileri kurmadan saklayabilirsin.
-- **Güncelle** — Güncelleme Merkezi'nde sunulan sürümleri incele. İstemediğin sürümleri gizleyebilirsin. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
-- **Takip et** — İşlem penceresinde WinGet komutunu, ilerlemeyi ve çıkış kodunu izle. Bir uygulamayı kaldırmak için kartındaki çöp kutusunu kullan.
+Görünüm hemen uygulanır. Açılış tercihleri bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar; tarama verilerine dokunmaz.
+
+Sol alttaki araç menüsünde Güncelleme Merkezi, Microsoft Defender, UAC Ayarları, Ayarlar ve Hakkında kartları kendi renkli simge kutucuklarıyla gösterilir.
+
+## Güvenlik ve davranış
+
+- WinGet taramaları salt okunurdur. Bir sorgu başarısız olduğunda paket kurulu değil sayılmaz; durum **belirsiz** kalır.
+- Kurulum, güncelleme, kaldırma ve önbelleğe indirme yalnızca işlem planındaki **İşlemi başlat** düğmesiyle başlar. Ayrı bir yerel onay penceresi açılmaz. Windows yönetici izni gerektirirse UAC istenir.
+- İşlem başarısız olursa veya sonuç doğrulanamazsa kuyruk durur; önceki değişiklikler geri alınmaz.
+- Katalogdaki PowerShell betikleri otomatik çalıştırılmaz. **Çalıştır** ek onay penceresi göstermez; sonucu PowerShell penceresinde takip et.
+- WinGetHub yürütme ilkesini değiştirmez. Üçüncü taraf betikleri ve ek indirmeleri değerlendirmek kullanıcıya aittir.
+- Katalog dışı güncellemeler Güncelleme Merkezi'nde salt okunur gösterilir; App Installer katalog içi olduğu için güncellenebilir.
 
 > [!IMPORTANT]
-> Onayladığın kurulum, güncelleme ve kaldırma işlemleri bilgisayarında değişiklik yapar. Bir sorgu başarısız olduğunda uygulama durumu belirsiz kalır. Katalogdaki PowerShell betikleri otomatik çalıştırılmaz.
+> Onayladığın kurulum, güncelleme ve kaldırma işlemleri bilgisayarında değişiklik yapar. İnternet betikleri ek kod indirebilir ve kalıcı değişiklik yapabilir.
 
 ## Kısayollar
 
 | Tuş | İşlev |
 | --- | --- |
 | Ctrl + F | Aramaya geç |
+| Ctrl + , | Ayarları aç |
 | F5 | Bir saatlik tarama önbelleğini atlayarak yeniden tara |
 | F1 | Kısayolları göster |
 | Esc | Açık paneli kapat |
 
-## Proje
+## Proje ve geliştirme
 
-WinGetHub, **Rust**, **Tauri 2** ve **TypeScript** ile geliştiriliyor. WinGetHub'a geçerken görünüm ve gizli güncelleme tercihlerini yeniden ayarlaman gerekebilir.
+WinGetHub **Rust**, **Tauri 2** ve **TypeScript** (Vite) ile geliştiriliyor. Kaynak kodu [rust-app](rust-app) altındadır.
 
-[Derleme ve testler](rust-app/README.md) · [Geçiş envanteri](rust-app/MIGRATION.md) · [Geri bildirim](https://github.com/byGOG/WinGetHub/issues)
+```powershell
+cd rust-app
+npm ci
+npm run build
+npm test
+cargo test --locked --manifest-path core/Cargo.toml
+```
+
+Windows derlemesi için:
+
+```powershell
+npm run tauri -- build --no-bundle
+```
+
+[Derleme ve testler](rust-app/README.md) · [Geçiş envanteri](rust-app/MIGRATION.md) · [Geri bildirim](https://github.com/byGOG/WinGetHub/issues) · [GitHub Actions derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml)
 
 Eski PowerShell/WPF sürümü için [Tamga 1.x kullanım kılavuzu](https://github.com/byGOG/WinGetHub/blob/32d7367503dd784c1644f933210bd4fcd288d8a8/README.md) korunuyor.
 
 Geliştirici [byGOG](https://github.com/byGOG)
-
-## PowerShell betikleri
-
-**Betikler & Otomasyon** bölümünde **Çalıştır**, betiğin katalog komutunu (ör. `irm https://get.activated.win | iex`) ayrı bir Windows PowerShell penceresinde hemen başlatır. Uygulama ayrıntısındaki **Yönetici olarak çalıştır** aynı komutu yükseltilmiş yetkiyle çalıştırır ve Windows yönetici onayı ister. Microsoft Activation Scripts için ayrıca **Etkinleştirme ayarları** kısayolu vardır.
-
-WinGetHub yürütme ilkesini değiştirmez. Windows veya ilke, betiğin çalışmasını engelleyebilir. İnternet betikleri ek kod indirebilir ve kalıcı değişiklik yapabilir. Sonucu PowerShell penceresinde takip et; pencere kapanana kadar başka bir betik veya paket işlemi başlatılamaz. **Çalıştır** ek bir onay penceresi göstermez.
