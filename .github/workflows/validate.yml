@@ -1,4 +1,4 @@
-name: Tamga kalite kapisi
+name: WinGetHub kalite kapisi
 
 on:
   push:
@@ -11,15 +11,12 @@ permissions:
 
 jobs:
   validate:
-    name: PowerShell ve katalog denetimi
+    name: Katalog denetimi
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
-      - name: Tamga kalite kapisini calistir
-        shell: powershell
-        run: .\tools\Test-Tamga.ps1
       - name: Katalog sagligini denetle
         shell: powershell
         run: .\tools\Test-CatalogHealth.ps1

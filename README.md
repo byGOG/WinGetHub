@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.12 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.13 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -101,7 +101,5 @@ npm run tauri -- build --no-bundle
 ```
 
 [Derleme ve testler](rust-app/README.md) · [Geçiş envanteri](rust-app/MIGRATION.md) · [Geri bildirim](https://github.com/byGOG/WinGetHub/issues) · [GitHub Actions derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml)
-
-Eski PowerShell/WPF sürümü için [Tamga 1.x kullanım kılavuzu](https://github.com/byGOG/WinGetHub/blob/32d7367503dd784c1644f933210bd4fcd288d8a8/README.md) korunuyor.
 
 Geliştirici [byGOG](https://github.com/byGOG)
