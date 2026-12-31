@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.15 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.16 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -59,6 +59,7 @@ Sol alttaki araç menüsünde Güncelleme Merkezi, Microsoft Defender, UAC Ayarl
 
 - WinGet taramaları salt okunurdur. Bir sorgu başarısız olduğunda paket kurulu değil sayılmaz; durum **belirsiz** kalır.
 - Kurulum, güncelleme, kaldırma ve önbelleğe indirme yalnızca işlem planındaki **İşlemi başlat** düğmesiyle başlar. Ayrı bir yerel onay penceresi açılmaz. Windows yönetici izni gerektirirse UAC istenir.
+- WinGet kaynak anlaşmaları otomatik kabul edilmez. Anlaşma gerektiren bir işlem başarısız olduğunda kuyruk penceresinde **Anlaşmaları kabul et ve yeniden dene** düğmesi görünür; seçildiğinde işlem `--accept-source-agreements` ile yeniden denenir.
 - İşlem başarısız olursa veya sonuç doğrulanamazsa kuyruk durur; önceki değişiklikler geri alınmaz.
 - Katalogdaki PowerShell betikleri otomatik çalıştırılmaz. **Çalıştır** ek onay penceresi göstermez; sonucu PowerShell penceresinde takip et.
 - WinGetHub yürütme ilkesini değiştirmez. Üçüncü taraf betikleri ve ek indirmeleri değerlendirmek kullanıcıya aittir.

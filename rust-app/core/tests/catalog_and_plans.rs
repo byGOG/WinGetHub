@@ -89,6 +89,19 @@ fn app_installer_can_be_upgraded_from_the_catalog() {
 }
 
 #[test]
+fn source_agreement_flag_is_opt_in() {
+    let c = Catalog::bundled().unwrap();
+    let dir = Path::new("cache");
+    for operation in [Operation::Install, Operation::Upgrade, Operation::Uninstall, Operation::Download] {
+        let default = c.plan(&["7-Zip".into()], operation, dir).unwrap();
+        assert!(!default[0].args.contains(&"--accept-source-agreements".into()));
+        let accepted = c.plan_with_agreements(&["7-Zip".into()], operation, dir, true).unwrap();
+        assert!(accepted[0].args.contains(&"--accept-source-agreements".into()));
+        assert!(!accepted[0].args.contains(&"--accept-package-agreements".into()));
+    }
+}
+
+#[test]
 fn non_packages_and_unknown_names_cannot_be_planned() {
     let c = Catalog::bundled().unwrap();
     for name in ["Monochrome", "CTT WinUtil", "--override", "missing"] {

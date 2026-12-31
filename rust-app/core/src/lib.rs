@@ -192,6 +192,15 @@ impl Catalog {
         operation: Operation,
         download_dir: &Path,
     ) -> Result<Vec<Plan>, String> {
+        self.plan_with_agreements(names, operation, download_dir, false)
+    }
+    pub fn plan_with_agreements(
+        &self,
+        names: &[String],
+        operation: Operation,
+        download_dir: &Path,
+        accept_source: bool,
+    ) -> Result<Vec<Plan>, String> {
         if names.is_empty() || names.len() > self.applications.len() {
             return Err("Geçersiz seçim.".into());
         }
@@ -212,6 +221,7 @@ impl Catalog {
                     source,
                     operation,
                     download_dir,
+                    accept_source,
                 )?);
             }
             if operation == Operation::Install {
@@ -223,6 +233,7 @@ impl Catalog {
                             "winget",
                             operation,
                             download_dir,
+                            accept_source,
                         )?);
                     }
                 }
@@ -237,6 +248,7 @@ fn package_plan(
     source: &str,
     op: Operation,
     dir: &Path,
+    accept_source: bool,
 ) -> Result<Plan, String> {
     if !valid_id(id) || !matches!(source, "winget" | "msstore") {
         return Err("Geçersiz paket veya kaynak.".into());
@@ -257,6 +269,9 @@ fn package_plan(
     }
     if op == Operation::Install {
         args.push("--no-upgrade".into());
+    }
+    if accept_source {
+        args.push("--accept-source-agreements".into());
     }
     args.push("--disable-interactivity".into());
     Ok(Plan {

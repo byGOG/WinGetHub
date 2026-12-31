@@ -7,6 +7,7 @@ let activationOpened=false;
 let probe="ready",directRuns=[];
 let attempts=[],scans=0,firefoxChecks=0,checks=0;
 let releaseTag="v0.6.14",releaseOpened=false;
+let requireAgreement=false,acceptedRuns=0;
 const nativeFetch=window.fetch.bind(window);
 window.fetch=async (input,init)=>{
  const url=typeof input==="string"?input:input instanceof URL?input.href:String(input.url);
@@ -25,10 +26,16 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   if(!args.name||typeof args.elevated!=="boolean"||Object.keys(args).length!==2)throw Error("Invalid direct script request");
   directRuns.push({name:args.name,elevated:args.elevated});return true;
  }
- if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation]}));
+ if(command==="plan_packages")return args.names.map(name=>({name,id:"Google.Chrome",source:"winget",args:[args.operation,...(args.acceptSource?["--accept-source-agreements"]:[])]}));
  if(command==="execute_packages"){
   attempts.push(args.operation);
   if(args.operation==="uninstall")return [];
+  if(requireAgreement&&!args.acceptSource){
+   requireAgreement=false;
+   args.output.onmessage("The source requires the current machine's default source agreements to be accepted. Use --accept-source-agreements.\n");
+   return [{name:args.names[0],verified:false,message:"WinGet işlemi tamamlayamadı. The source requires the current machine's default source agreements to be accepted. Use --accept-source-agreements.",code:1,agreement:"source"}];
+  }
+  if(args.acceptSource)acceptedRuns++;
   args.progress.onmessage(0);
   args.output.onmessage("> winget "+args.operation+" --id Google.Chrome\r");
   args.output.onmessage("\n%50 <b>çıktı</b>\nSuccess");
@@ -192,10 +199,10 @@ try {
  openPrefs();
  assert(find('.pref-density [data-value="compact"]').getAttribute("aria-pressed")==="true","Density not retained");
  for(const [name,value] of [["startup","cache"],["external","hide"],["glow","off"],["tools","sade"]])assert(find('.preferences select[name="'+name+'"]').value===value,"Preference not retained: "+name);
- releaseTag="v0.6.16";
+ releaseTag="v9.9.9";
  find('button[aria-label="Yeni sürüm var mı denetle"]').click();
  for(let n=0;n<40&&find(".update-banner").hidden;n++)await new Promise(resolve=>setTimeout(resolve,25));
- assert(!find(".update-banner").hidden&&find(".update-banner-copy").textContent.includes("0.6.16"),"Update banner missing");
+ assert(!find(".update-banner").hidden&&find(".update-banner-copy").textContent.includes("9.9.9"),"Update banner missing");
  find(".preferences footer button").click();
  assert(prefRoot.dataset.palette==="night"&&prefRoot.dataset.icons==="normal","Preference reset");
  assert(prefRoot.dataset.glow==="on"&&prefRoot.dataset.tools==="colorful"&&prefRoot.dataset.external==="show"&&prefRoot.dataset.startup==="auto","New preference reset");
@@ -420,6 +427,20 @@ try {
  const broken=results[0].querySelector("img");
  broken.dispatchEvent(new Event("error"));
  assert(!broken.isConnected&&results[0].querySelector("svg")&&results[0].textContent.includes("WizTree"),"Missing fallback");
+ backdrop(find("dialog[open]"));
+ for(let n=0;n<100&&find(".sync").disabled;n++)await new Promise(resolve=>setTimeout(resolve,50));
+ find('input[aria-label="7-Zip seç"]').click();
+ requireAgreement=true;
+ await openPlan("download");
+ proceed().click();
+ for(let n=0;n<100&&!find('button[aria-label="WinGet kaynak anlaşmalarını kabul edip işlemi yeniden dene"]');n++)await new Promise(resolve=>setTimeout(resolve,25));
+ const retry=find('button[aria-label="WinGet kaynak anlaşmalarını kabul edip işlemi yeniden dene"]');
+ assert(retry&&find("dialog[open]").innerText.includes("Kaynak anlaşması"),"Missing source agreement retry");
+ const beforeAccepted=acceptedRuns;
+ retry.click();
+ for(let n=0;n<100&&acceptedRuns===beforeAccepted;n++)await new Promise(resolve=>setTimeout(resolve,25));
+ assert(acceptedRuns===beforeAccepted+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"Agreement retry failed");
+ backdrop(find("dialog[open]"));
  document.body.dataset.result="pass";
 }catch(e){document.body.dataset.failure=String(e);}
 </script></html>
