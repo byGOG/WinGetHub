@@ -3,7 +3,7 @@
 mod packages;
 mod scripts;
 use wingethub_core::inventory::{self, Inventory, SystemShortcut};
-use wingethub_core::{Catalog, Operation, Plan, ReadOperation, ReadResult};
+use wingethub_core::{Catalog, ExternalPackage, Operation, Plan, ReadOperation, ReadResult};
 use tauri_plugin_opener::OpenerExt;
 
 #[tauri::command]
@@ -12,8 +12,13 @@ fn catalog() -> Result<Catalog, String> {
 }
 
 #[tauri::command]
-fn plan_packages(names: Vec<String>, operation: Operation, accept_source: bool) -> Result<Vec<Plan>, String> {
-    Catalog::bundled()?.plan_with_agreements(&names, operation, &wingethub_core::download_directory(), accept_source)
+fn plan_packages(
+    names: Vec<String>,
+    external: Vec<ExternalPackage>,
+    operation: Operation,
+    accept_source: bool,
+) -> Result<Vec<Plan>, String> {
+    Catalog::bundled()?.plan_requests(&names, &external, operation, &wingethub_core::download_directory(), accept_source)
 }
 
 #[tauri::command]

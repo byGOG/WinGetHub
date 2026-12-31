@@ -69,6 +69,13 @@ pub struct Plan {
     pub args: Vec<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ExternalPackage {
+    pub name: String,
+    pub id: String,
+    pub source: String,
+}
+
 pub fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 200
@@ -201,8 +208,24 @@ impl Catalog {
         download_dir: &Path,
         accept_source: bool,
     ) -> Result<Vec<Plan>, String> {
-        if names.is_empty() || names.len() > self.applications.len() {
+        self.plan_requests(names, &[], operation, download_dir, accept_source)
+    }
+    pub fn plan_requests(
+        &self,
+        names: &[String],
+        external: &[ExternalPackage],
+        operation: Operation,
+        download_dir: &Path,
+        accept_source: bool,
+    ) -> Result<Vec<Plan>, String> {
+        if (names.is_empty() && external.is_empty())
+            || names.len() > self.applications.len()
+            || external.len() > 500
+        {
             return Err("Geçersiz seçim.".into());
+        }
+        if !external.is_empty() && operation != Operation::Upgrade {
+            return Err("Katalog dışı paketler yalnızca güncellenebilir.".into());
         }
         let mut seen = HashSet::new();
         let mut plans = Vec::new();
@@ -238,6 +261,24 @@ impl Catalog {
                     }
                 }
             }
+        }
+        for package in external {
+            if package.name.trim().is_empty() || package.name.len() > 300 {
+                return Err("Geçersiz katalog dışı paket.".into());
+            }
+            if seen.insert(package.id.to_ascii_lowercase()) {
+                plans.push(package_plan(
+                    &package.name,
+                    &package.id,
+                    &package.source,
+                    Operation::Upgrade,
+                    download_dir,
+                    accept_source,
+                )?);
+            }
+        }
+        if plans.is_empty() {
+            return Err("Geçersiz seçim.".into());
         }
         Ok(plans)
     }
