@@ -55,5 +55,8 @@ for (const [index, entry] of catalog.Applications.entries()) {
 const brand = await readFile(resolve(app, 'src-tauri/icons/icon.png'));
 if (typeOfImage(brand) !== 'png') throw new Error('Invalid WinGetHub brand logo');
 await writeFile(resolve(output, 'wingethub.png'), brand);
+const updateCenter = await readFile(resolve(repo, 'assets', 'update-center-icon.png'));
+if (typeOfImage(updateCenter) !== 'png') throw new Error('Invalid Update Center logo');
+await writeFile(resolve(output, 'update-center.png'), updateCenter);
 await writeFile(resolve(generated, 'logo-paths.ts'), '// Generated from existing WinGetHub assets; do not edit.\nexport const logoPaths: Record<string, string> = ' + JSON.stringify(paths, null, 2) + ';\n');
 console.log('Bundled ' + Object.keys(paths).length + '/' + catalog.Applications.length + ' application logos');
