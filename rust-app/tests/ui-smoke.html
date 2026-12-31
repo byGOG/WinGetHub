@@ -86,6 +86,10 @@ try {
  assert(updateNavLogo?.getAttribute("src")==="/brand-logos/update-center.png","Update Center sidebar logo");
  const updatePng=new DataView(await (await fetch(updateNavLogo.src)).arrayBuffer());
  assert(updatePng.getUint32(0)===0x89504e47&&updatePng.getUint32(16)===100&&updatePng.getUint32(20)===100,"Invalid Update Center logo PNG");
+ const navIcons=[...document.querySelectorAll("nav button .nav-icon")];
+ assert(navIcons.length===22&&navIcons.every(i=>i.querySelector("svg path")),"Missing category icons");
+ assert(new Set(navIcons.map(i=>i.querySelector("svg path").getAttribute("d"))).size===22,"Category icons must be distinct");
+ assert(navIcons.slice(1).every(i=>i.style.getPropertyValue("--cat")),"Category icons need colors");
  const brands = {
    "uBlock Origin":"ublock-origin", "TWP Translate Web Pages":"twp", "Firefox Relay":"firefox-relay",
    "WinRAR":"winrar", "Proton VPN":"proton-vpn", "Yahoo Mail":"yahoo-mail"

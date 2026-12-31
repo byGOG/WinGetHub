@@ -64,6 +64,9 @@ dialog::backdrop { background: #000a; }
 .brand .muted { font-weight:400; font-size:12px; margin-top:3px; }
 .side-label { font-size:11px; color:#8fa2b5; margin:0 7px 5px!important; }
 nav button { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; padding:7px 8px; }
+.nav-icon { display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:8px; color:color-mix(in srgb,var(--cat,var(--accent)) 80%,var(--ink)); background:color-mix(in srgb,var(--cat,var(--accent)) 16%,var(--surface)); border:1px solid color-mix(in srgb,var(--cat,var(--accent)) 34%,var(--line)); }
+.nav-icon svg { width:15px; height:15px; }
+.nav-label { flex:1; min-width:0; overflow-wrap:anywhere; }
 .nav-count { color:#a4bed6; font-size:10px; background:#19232e; padding:2px 5px; border-radius:5px; }
 .side-tools { display:grid; gap:6px; margin-top:16px; }
 .side-action { display:flex; align-items:center; gap:8px; padding:8px; text-align:left; border-color:#303d49; background:#202630; }
@@ -332,6 +335,8 @@ kbd,.section-heading button { background:#212c3b; border:1px solid #354358; font
  .top {gap:7px;padding-bottom:9px;}
  .actions {padding:8px;}
  .app-card {padding:9px 11px;}
+ .nav-icon {width:23px;height:23px;}
+ .nav-icon svg {width:14px;height:14px;}
 }
 
 /* Package sheet */

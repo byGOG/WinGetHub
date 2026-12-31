@@ -16,6 +16,29 @@ type Package = {name:string;id:string;installed:string;available:string|null;sou
 type Inventory = {winget_version:string|null;packages:Package[];complete:boolean;error:string|null};
 type State = "installed"|"update"|"review"|"missing"|"unknown"|"web"|"script";
 const labels:Record<State,string> = {installed:"KURULU",update:"GÜNCELLEME",review:"SÜRÜM BELİRSİZ",missing:"KURULU DEĞİL",unknown:"BELİRSİZ",web:"WEB",script:"POWERSHELL"};
+const categoryVisuals:Record<string,{icon:IconName,color:string}>={
+ "İnternet Tarayıcıları":{icon:"globe",color:"#3b82f6"},
+ "Eklentiler":{icon:"plug",color:"#8b5cf6"},
+ "İletişim & Sosyal":{icon:"chat",color:"#ec4899"},
+ "Üretkenlik":{icon:"briefcase",color:"#f59e0b"},
+ "Multimedya":{icon:"media",color:"#ef4444"},
+ "Geliştirme":{icon:"code",color:"#06b6d4"},
+ "Yapay Zeka":{icon:"sparkles",color:"#a855f7"},
+ "Donanım & Test":{icon:"cpu",color:"#f97316"},
+ "Ağ & Uzaktan Erişim":{icon:"network",color:"#14b8a6"},
+ "Mobil & Araçlar":{icon:"phone",color:"#22c55e"},
+ "Sistem Araçları":{icon:"wrench",color:"#60a5fa"},
+ "Güvenlik":{icon:"shield",color:"#dc2626"},
+ "Gizlilik & Ağ Ayarları":{icon:"eye",color:"#94a3b8"},
+ "Oyun & Platformlar":{icon:"gamepad",color:"#e11d48"},
+ "Dosya Yönetimi":{icon:"folder",color:"#eab308"},
+ "Sanallaştırma":{icon:"cube",color:"#6366f1"},
+ "İndirme Yöneticileri":{icon:"download",color:"#0ea5e9"},
+ "Film & Medya":{icon:"film",color:"#d946ef"},
+ "Uygulama Arşivleri":{icon:"archive",color:"#84cc16"},
+ "İnternet Testleri":{icon:"activity",color:"#f43f5e"},
+ "Betikler & Otomasyon":{icon:"terminal",color:"#10b981"}
+};
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text="",cls="") { const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node; }
 function button(text:string,title:string,fn:()=>void,cls=""){const b=el("button",text,cls);b.title=title;b.setAttribute("aria-label",title);b.onclick=fn;
 const symbols:Record<string,IconName>={"▶":"play","ⓘ":"info","↗":"external","🗑︎":"trash","×":"close"};
@@ -245,7 +268,7 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.9","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.10","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
@@ -389,8 +412,15 @@ function renderControls(){
 function renderNav(){
  nav.replaceChildren();if(!catalog)return;
  for(const item of [{Name:"",Display:"Tüm uygulamalar"},...catalog.Categories]){
-  const b=button("",item.Display,()=>{category=item.Name;search.value="";filter="all";updatesView=false;renderNav();render();grid.scrollTop=0;},!updatesView&&item.Name===category?"active":"");
-  b.setAttribute("aria-pressed",String(!updatesView&&item.Name===category));b.append(el("span",item.Display),el("small",String(catalog.Applications.filter(a=>!item.Name||a.Category===item.Name).length),"nav-count"));nav.append(b);
+  const active=!updatesView&&item.Name===category;
+  const b=button("",item.Display,()=>{category=item.Name;search.value="";filter="all";updatesView=false;renderNav();render();grid.scrollTop=0;},active?"active":"");
+  b.setAttribute("aria-pressed",String(active));
+  const icon=el("span","","nav-icon");
+  const visual=item.Name?categoryVisuals[item.Name]:undefined;
+  if(visual){icon.style.setProperty("--cat",visual.color);icon.append(glyph(visual.icon));}
+  else if(!item.Name){icon.classList.add("all");icon.append(glyph("grid"));}
+  else icon.append(glyph("folder"));
+  b.append(icon,el("span",item.Display,"nav-label"),el("small",String(catalog.Applications.filter(a=>!item.Name||a.Category===item.Name).length),"nav-count"));nav.append(b);
  }
 }
 function showSelection(){

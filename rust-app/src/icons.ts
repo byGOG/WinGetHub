@@ -14,7 +14,24 @@ const paths = {
  lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
  grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
  list:"M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11",
- check:"M4 12l5 5L20 6", arrow:"M5 12h14m-6-6 6 6-6 6"
+ check:"M4 12l5 5L20 6", arrow:"M5 12h14m-6-6 6 6-6 6",
+ globe:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+ plug:"M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5",
+ chat:"M4 5h16v11H9l-5 4zM8 10h.01M12 10h.01M16 10h.01",
+ briefcase:"M3 8h18v11H3zM8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2",
+ media:"M4 5h16v14H4zM10 9l5 3-5 3z",
+ code:"M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14",
+ sparkles:"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 3v3M17.5 4.5h3M5 16v3M3.5 17.5h3",
+ cpu:"M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+ network:"M12 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 9v4M5 17l6.5-4M19 17l-6.5-4",
+ phone:"M7 3h10v18H7zM10 18h4",
+ wrench:"M14.7 6.3a4 4 0 0 0-5 5L4 17l3 3 5.7-5.7a4 4 0 0 0 5-5l-2.5 2.5-3-3z",
+ eye:"M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",
+ gamepad:"M7 8h10a4 4 0 0 1 4 4l-1 4a2 2 0 0 1-3.5 1L14 15h-4l-2.5 2A2 2 0 0 1 4 16l-1-4a4 4 0 0 1 4-4zM8 10v4M6 12h4M15 11h.01M17 13h.01",
+ cube:"M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
+ archive:"M3 5h18v4H3zM5 9h14v11H5zM10 13h4",
+ activity:"M3 12h4l2-6 4 12 2-6h6",
+ film:"M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"
 };
 export type IconName=keyof typeof paths;
 export function glyph(name:IconName) {
