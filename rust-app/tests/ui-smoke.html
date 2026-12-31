@@ -9,6 +9,7 @@ let attempts=[],scans=0,firefoxChecks=0,checks=0;
 let releaseTag="v0.6.14",releaseOpened=false;
 let requireAgreement=false,acceptedRuns=0;
 let externalRuns=0;
+let iconRequests=0;
 const nativeFetch=window.fetch.bind(window);
 window.fetch=async (input,init)=>{
  const url=typeof input==="string"?input:input instanceof URL?input.href:String(input.url);
@@ -24,6 +25,11 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
  if(command==="open_system_tool"&&args.target==="activation"){activationOpened=true;return;}
  if(command==="open_releases_page"){releaseOpened=true;return;}
  if(command==="export_history_log"){if(typeof args.text!=="string"||!args.text.includes("WinGetHub işlem geçmişi")||!args.text.includes("--- Log ---"))throw Error("Invalid log export");return "C:\\Temp\\wingethub-log.txt";}
+ if(command==="installed_icons"){
+  if(!Array.isArray(args.requests)||args.requests.length>500)throw Error("Invalid icon requests");
+  iconRequests+=args.requests.length;
+  return args.requests.filter(request=>request.name==="Taşınabilir Araç").map(request=>({key:request.key,name:request.name,dataUrl:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}));
+ }
  if(command==="run_catalog_script"){
   if(!args.name||typeof args.elevated!=="boolean"||Object.keys(args).length!==2)throw Error("Invalid direct script request");
   directRuns.push({name:args.name,elevated:args.elevated});return true;
@@ -69,7 +75,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   return data;
  }
  if(command==="scan_system")scans++;
- if(command==="scan_system")return {winget_version:"v1",packages:[{name:"App Installer",id:"Microsoft.AppInstaller",installed:"1.30.319.0",available:"1.30.320",source:"winget"},{name:"Taşınabilir Araç",id:"Vendor.ExternalTool",installed:"1.0.0",available:"2.0.0",source:"winget"}],complete:false,error:"Kısmi tarama"};
+ if(command==="scan_system")return {winget_version:"v1",packages:[{name:"App Installer",id:"Microsoft.AppInstaller",installed:"1.30.319.0",available:"1.30.320",source:"winget"},{name:"Taşınabilir Araç",id:"Vendor.ExternalTool",installed:"1.0.0",available:"2.0.0",source:"winget"},{name:"Logosuz Araç",id:"Vendor.PlainIcon",installed:"1.0.0",available:"2.0.0",source:"winget"}],complete:false,error:"Kısmi tarama"};
  if(command==="check_package"){
   checks++;
   if(args.name==="Google Chrome")return {name:args.name,id:"Google.Chrome",installed:"123",available:"124",source:"winget"};
@@ -378,9 +384,12 @@ try {
  assert(appInstallerLogo?.getAttribute("src")?.startsWith("/brand-logos/"),"App Installer logo");
  const installerPng=new DataView(await (await fetch(appInstallerLogo.src)).arrayBuffer());
  assert(installerPng.getUint32(0)===0x89504e47&&installerPng.getUint32(16)===256&&installerPng.getUint32(20)===256,"Wrong App Installer logo");
+ for(let n=0;n<100&&!find(".update-card.external .update-fallback img");n++)await new Promise(resolve=>setTimeout(resolve,25));
  const externalFallback=find(".update-card.external .update-fallback");
- assert(externalFallback&&externalFallback.querySelector("svg")&&!externalFallback.textContent.includes("↻"),"External update fallback icon");
+ assert(iconRequests>0&&externalFallback?.querySelector("img")?.getAttribute("src")?.startsWith("data:image/png;base64,"),"External installed shell icon missing");
  assert(externalFallback.closest(".update-card").querySelector('input[aria-label="Taşınabilir Araç seç"]'),"External update cannot be selected");
+ const plainIconCard=[...document.querySelectorAll(".update-card.external")].find(card=>card.querySelector("h2")?.textContent==="Logosuz Araç");
+ assert(plainIconCard?.querySelector(".update-fallback svg"),"External fallback glyph missing");
  const updateCard=()=>[...document.querySelectorAll(".update-card")].find(c=>c.querySelector("h2")?.textContent==="Google Chrome");
  assert(!updateCard().querySelector("input").checked,"Install selection leaked into updates");
  updateCard().click();

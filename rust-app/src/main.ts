@@ -14,6 +14,8 @@ type Catalog = { SchemaVersion:number; UpdatedAt:string; Categories:{Name:string
 type Operation = "install"|"upgrade"|"uninstall"|"download";
 type Plan = {name:string;id:string;source:string;args:string[]};
 type ExternalRef = {name:string;id:string;source:string};
+type ShellIconRequest = {key:string;name:string};
+type ShellIconResult = {key:string;name:string;dataUrl:string};
 type ReadResult = {success:boolean;code:number|null;stdout:string;stderr:string};
 type Package = {name:string;id:string;installed:string;available:string|null;source:string|null};
 type Inventory = {winget_version:string|null;packages:Package[];complete:boolean;error:string|null};
@@ -52,6 +54,11 @@ let catalog:Catalog|null=null, inventory:Inventory|null=null, scanning=false, ca
 const installSelection=new Set<string>();
 const updateSelection=new Set<string>();
 const externalSelection=new Set<string>();
+const shellIcons=new Map<string,string>();
+const shellIconNames=new Map<string,string>();
+const requestedShellIcons=new Set<string>();
+const shellIconQueue=new Map<string,ShellIconRequest>();
+let shellIconWorker=false;
 let selected=installSelection;
 let packageMap=new Map<string,Package>();
 let detailSequence=0, updateFilter:"all"|"update"|"review"|"hidden"="all";
@@ -268,6 +275,44 @@ function visibleExternalPackages(){
  return inventory.packages.filter(p=>!knownPackageId(p.id)&&matchesUpdate(p)&&searchMatch(q,p.name,p.id));
 }
 function selectionTotal(){return selected.size+(updatesView?selectedExternalPackages().length:0);}
+function shellIconTarget(p:Package):ShellIconRequest{return {key:p.id.toLowerCase(),name:p.name};}
+function queueShellIcons(targets:ShellIconRequest[]){
+ for(const target of targets){
+  if(!target.key||shellIcons.has(target.key)||requestedShellIcons.has(target.key)||shellIconQueue.has(target.key))continue;
+  requestedShellIcons.add(target.key);shellIconQueue.set(target.key,target);
+ }
+ if(shellIconQueue.size)void drainShellIcons();
+}
+async function drainShellIcons(){
+ if(shellIconWorker)return;
+ shellIconWorker=true;
+ try{
+  while(shellIconQueue.size){
+   const batch=[...shellIconQueue.values()].slice(0,200);
+   for(const target of batch)shellIconQueue.delete(target.key);
+   try{
+    const results=await invoke<ShellIconResult[]>("installed_icons",{requests:batch});
+    let changed=false;
+    for(const result of results){
+     if(!result?.key||!result.dataUrl)continue;
+     shellIcons.set(result.key,result.dataUrl);
+     if(result.name)shellIconNames.set(result.name.toLowerCase(),result.dataUrl);
+     changed=true;
+    }
+    if(changed&&!scanning&&!running)render();
+   }catch{
+    for(const target of batch)requestedShellIcons.delete(target.key);
+   }
+  }
+ }finally{
+  shellIconWorker=false;
+  if(shellIconQueue.size)void drainShellIcons();
+ }
+}
+function loadInstalledIcons(){
+ if(!catalog||!inventory)return;
+ queueShellIcons(inventory.packages.map(shellIconTarget));
+}
 function updateCounts(){
  let confirmed=0,review=0,concealed=0;
  const known=prefs.external==="hide"?new Set(catalog?.Applications.map(a=>a.Id?.toLowerCase())):null;
@@ -522,16 +567,28 @@ function renderWingetReport(){
   body.append(steps,panelActions(help,button("Tekrar dene","WinGet durumunu tekrar kontrol et",showWinget,"primary")));
  }
 }
+function showLogoImage(icon:HTMLElement,src:string,onError?:()=>void){
+ const image=el("img");image.alt="";image.loading="lazy";image.decoding="async";
+ image.addEventListener("load",()=>{icon.classList.add("has-logo");icon.style.removeProperty("background-color");},{once:true});
+ image.addEventListener("error",()=>{image.remove();icon.classList.remove("has-logo");onError?.();},{once:true});
+ icon.append(image);image.src=src;
+}
 function logo(a:Entry){
  const icon=el("div","","app-icon");icon.setAttribute("aria-hidden","true");
  if(/^#[0-9a-f]{6}$/i.test(a.Color))icon.style.backgroundColor=a.Color;
  icon.append(el("span",a.Initial,"app-initial"));
- if(Object.hasOwn(logoPaths,a.Name)){
-  const image=el("img");image.alt="";image.loading="lazy";image.decoding="async";
-  image.addEventListener("load",()=>{icon.classList.add("has-logo");icon.style.removeProperty("background-color");},{once:true});
-  image.addEventListener("error",()=>image.remove(),{once:true});icon.append(image);image.src=logoPaths[a.Name];
- }
+ const p=record(a);
+ const shell=p?shellIcons.get(p.id.toLowerCase()):undefined;
+ if(Object.hasOwn(logoPaths,a.Name))showLogoImage(icon,logoPaths[a.Name],()=>{if(shell)showLogoImage(icon,shell);});
+ else if(shell)showLogoImage(icon,shell);
  return icon;
+}
+function externalLogo(p:Package){
+ const mark=el("span","","app-icon update-fallback");mark.setAttribute("aria-hidden","true");
+ const shell=shellIcons.get(p.id.toLowerCase());
+ if(shell)showLogoImage(mark,shell,()=>mark.append(glyph("refresh")));
+ else mark.append(glyph("refresh"));
+ return mark;
 }
 function badge(a:Entry){
  const value=state(a);
@@ -646,8 +703,7 @@ function showSelection(){
    updateSummary();
    next?.querySelector("button")?.focus();
   },"icon-button");
-  const mark=el("span","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));
-  item.append(mark,copy,el("span",ref?.source==="msstore"?"Microsoft Store":"WinGet","selection-source"),remove);
+  item.append(externalLogo(p),copy,el("span",ref?.source==="msstore"?"Microsoft Store":"WinGet","selection-source"),remove);
   list.append(item);
  }
  const footer=panelActions(button("Seçimi temizle","Tüm seçimleri temizle",()=>{
@@ -668,7 +724,7 @@ function setSelection(){
   for(const a of chosen.slice(0,3))stack.append(logo(a));
   for(const p of external){
    if(stack.childElementCount>=3)break;
-   const mark=el("span","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));stack.append(mark);
+   stack.append(externalLogo(p));
   }
   total.append(stack,glyph("arrow"));
  }
@@ -761,7 +817,7 @@ if(updatesView){
    const card=el("article","","app-card update-card external");
    const content=el("div","","app-content");
    content.append(el("h2",p.name),el("p","Katalog dışı · "+p.id,"muted"),versionPair(p),visibilityButton(p,p.name));
-   const mark=el("div","","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));
+   const mark=externalLogo(p);
    const row=el("div","","card-actions");
    row.append(hidden(p)?el("span","GİZLENDİ","state unknown"):el("span",labels[updateKind(p)!],"state "+updateKind(p)));
    const canSelect=externalSelectable(p);
@@ -826,6 +882,7 @@ function restoreInventory(data:Catalog){
  scanNote.textContent="Önbellekten · "+lastScan+(remaining?" · "+remaining+" belirsiz":"")+" · F5 ile yenile";
  scanNote.title=scanNote.textContent;
  render();
+ loadInstalledIcons();
  return true;
 }
 async function refreshChanged(names:string[]){
@@ -858,6 +915,7 @@ async function refreshChanged(names:string[]){
  scanNote.title=scanNote.textContent;
  render();renderWingetReport();
  if(drawer.open)refreshDetail?.();
+ loadInstalledIcons();
 }
 async function scan(force=true){
  if(scanning||running)return;
@@ -883,7 +941,7 @@ async function scan(force=true){
   scanNote.textContent=note+(reused?" · "+reused+" sonuç önbellekten":"");
   scanNote.title=remaining&&inventory.error?inventory.error:scanNote.textContent;
  }catch(e){reportVersion(null,String(e));inventory=null;packageMap.clear();showError(e);}
- finally{scanning=false;render();renderWingetReport();if(drawer.open)refreshDetail?.();}
+ finally{scanning=false;render();renderWingetReport();if(drawer.open)refreshDetail?.();loadInstalledIcons();}
 }
 function metadata(text:string){
  const fields:Record<string,string>={};for(const line of text.split(/\r?\n/)){const m=line.match(/^\s*([^:]{2,70}):\s*(.+)$/);if(m)fields[m[1].trim().toLocaleLowerCase("tr")]=m[2].trim();}
@@ -1028,6 +1086,15 @@ function terminalLogo(name:string){
   img.addEventListener("error",()=>img.remove(),{once:true});
   img.src=logoPaths[name];
   icon.append(img);
+ }else{
+  const shell=shellIconNames.get(name.toLowerCase());
+  if(shell){
+   const img=el("img");
+   img.alt="";
+   img.addEventListener("error",()=>img.remove(),{once:true});
+   img.src=shell;
+   icon.append(img);
+  }
  }
  return icon;
 }

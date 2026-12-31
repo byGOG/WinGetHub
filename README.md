@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.18 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.19 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -34,6 +34,7 @@ $p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGet
 ## Özellikler
 
 - **Keşfet** — 21 kategorideki 155 kaydı uygulama adına veya paket kimliğine göre ara. Renkli kategori simgeleri, uygulama logoları, liste ve kart görünümü.
+- **Kurulu paket simgeleri** — Katalog dışı ve gömülü logosu olmayan kurulu paketlerde Windows kabuk listesindeki gerçek uygulama simgesi gösterilir; katalog marka logoları korunur.
 - **Kur** — Kurulu olmayan uygulamaları seç ve işlem planını gözden geçir. **Önbelleğe indir** ile desteklenen yükleyicileri kurmadan sakla.
 - **Güncelle** — Güncelleme Merkezi'nde kurulu ve sunulan sürümleri incele. Katalog dışı kurulu paketler de WinGet kimliği ve kaynağı doğrulanarak seçilip güncellenebilir. İstemediğin sürümleri gizle, sonra yeniden göster. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
 - **App Installer desteği** — App Installer artık katalog içi bir paket; güncellemesi Güncelleme Merkezi'nden seçilip uygulanabilir.
@@ -54,13 +55,14 @@ $p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGet
 
 Görünüm hemen uygulanır. Açılış tercihleri bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar; tarama verilerine dokunmaz.
 
-Sol alttaki araç menüsünde Güncelleme Merkezi, Microsoft Defender, UAC Ayarları, Ayarlar ve Hakkında kartları kendi renkli simge kutucuklarıyla gösterilir.
+Sol alttaki araç menüsünde Güncelleme Merkezi, Microsoft Defender, UAC Ayarları, Ayarlar, Geçmiş ve Hakkında kartları kendi renkli simge kutucuklarıyla gösterilir.
 
 ## Güvenlik ve davranış
 
 - WinGet taramaları salt okunurdur. Bir sorgu başarısız olduğunda paket kurulu değil sayılmaz; durum **belirsiz** kalır.
 - Kurulum, güncelleme, kaldırma ve önbelleğe indirme yalnızca işlem planındaki **İşlemi başlat** düğmesiyle başlar. Ayrı bir yerel onay penceresi açılmaz. Windows yönetici izni gerektirirse UAC istenir.
 - WinGet kaynak anlaşmaları otomatik kabul edilmez. Anlaşma gerektiren bir işlem başarısız olduğunda kuyruk penceresinde **Anlaşmaları kabul et ve yeniden dene** düğmesi görünür; seçildiğinde işlem `--accept-source-agreements` ile yeniden denenir.
+- Kurulu paket simgeleri Windows `AppsFolder` kabuk listesinden yerel olarak çıkarılır; ağ isteği veya betik çalıştırılmaz. Simge bulunamazsa gömülü marka logosu, yoksa jenerik simge/baş harf kullanılır.
 - İşlem başarısız olursa veya sonuç doğrulanamazsa kuyruk durur; önceki değişiklikler geri alınmaz.
 - Katalogdaki PowerShell betikleri otomatik çalıştırılmaz. **Çalıştır** ek onay penceresi göstermez; sonucu PowerShell penceresinde takip et.
 - WinGetHub yürütme ilkesini değiştirmez. Üçüncü taraf betikleri ve ek indirmeleri değerlendirmek kullanıcıya aittir.

@@ -199,6 +199,7 @@ button.pill:hover { border-color:#86c9fb; }
 .update-filters button.active { border-color:#40759b; background:#27435a; color:#d9efff; }
 .update-card { min-height:100px; }
 .update-card.external .app-icon { background:var(--tint); color:var(--accent); border:1px solid var(--ring); }
+.update-card.external .app-icon.has-logo { background:transparent; border-color:transparent; }
 .update-card.external .app-icon svg { width:22px; height:22px; }
 .version-pair { display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap; }
 .version-pair > div { display:flex; flex-direction:column; gap:2px; }
@@ -448,6 +449,7 @@ kbd,.section-heading button { background:#212c3b; border:1px solid #354358; font
 .actions button.count:enabled strong {color:#062d29;background:#69ebcb;}
 .selection-stack {display:flex;margin-left:6px;}
 .selection-stack .app-icon {width:25px;height:25px;margin-left:-6px;border:2px solid #183734;border-radius:50%;background:#183734;}
+.selection-stack .app-icon.has-logo {background:transparent;border-color:transparent;}
 .selection-list {overflow:auto;min-height:0;}
 .selection-item {display:grid;align-items:center;grid-template-columns:34px minmax(0,1fr) auto auto;gap:12px;padding:12px 4px;}
 .selection-item + .selection-item {border-top:1px solid var(--line);}

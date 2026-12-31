@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.18
+# WinGetHub 0.6.19
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
@@ -20,7 +20,7 @@ Derlemek için `npm run tauri -- build --no-bundle`. NSIS paketini üretmek içi
 
 ## Paket işlemleri
 
-- Mevcut kök `catalog.json` doğrudan Rust ikilisine gömülür; şema 1, kategoriler, açıklamalar, paket kimlikleri, ek paketler, site eşlemeleri, renk ve logo anahtarları korunur.
+- Mevcut kök `catalog.json` doğrudan Rust ikilisine gömülür; şema 1, kategoriler, açıklamalar, paket kimlikleri, ek paketler, site eşlemeleri, renk ve logo anahtarları korunur. Katalog dışı ve logosu olmayan kurulu paketler için Windows `AppsFolder` kabuk simgeleri çıkarılır; gömülü marka logoları korunur.
 - 155 kayıt / 21 kategori kaynakta mevcut; arama, filtre, seçim, HTTPS resmi siteleri ve yerel marka logoları. Logolar mevcut logos.json, vendor PNG dosyaları ve iki gömülü görselden derlemede hazırlanır; ağ isteği gerekmez. `scripts/legacy-extras.json` DiskGenius ve YouTube Auto HD + FPS görsellerini sağlar; `logo-overrides.json` vendor logo eşlemelerini içerir.
 - Kurulum/güncelleme/kaldırma/indirme için katalogdan doğrulanan argüman planı. WinGet ve msstore ayrımı, Notepad++ kimliği, ek paketler ve tam kimlik eşleşmesi.
 - WinGet açılışta ve F5 ile taranır; tam paket kimliği eşleşmesi, kurulu/güncelleme durumu, güncelleme merkezi, paket ayrıntıları ve kaynak bilgisi gösterilir. Eksik veya tanınmayan çıktı belirsiz bırakılır. Kaynak anlaşmaları otomatik kabul edilmez. Start Menu kısayolu bulunduğunda kurulu uygulama açılabilir; paketler yalnızca açık onayla değiştirilir. Defender ve UAC kısayolları Windows ayarlarını açar.
@@ -48,6 +48,8 @@ Güncelleme Merkezi, WinGet'in sürüm bilgisi olan güncellemelerini ve kurulu 
 Arama tüm kategorilerde çalışır ve Türkçe karakterlerin ASCII karşılıklarını da kabul eder. Liste veya kart tercihi cihazda saklanır. Durum filtreleri geçerli arama ve kategoriye uygulanır. İlk açılışta toplu tarama yapılır. Eksik sonuçlarda eşleşmeyen WinGet paketleri arka planda ikişer ikişer sorgulanır. Sorgu hataları belirsiz kalır. Panel dışına tıklamak veya Esc tuşuna basmak ayrıntıları ve açılır pencereleri kapatır. "Kurulu değil" sonucu o kaynakta eşleşme bulunmadığını belirtir. Elle taşınmış veya farklı kaynaklardan edinilmiş kopyalar algılanmayabilir. F5 veya yenile düğmesi önbelleği atlar. Son tam taramadan itibaren bir saat boyunca açılışta yerel paket listesi kullanılır. Paket adları ve sürümler bu kullanıcı profilinde tutulur. Son tarama saati alt çubukta gösterilir. Katalog değişirse veya kayıt bozulursa açılışta yeniden taranır. Eksik sonuçlar belirsiz kalır. WinGetHub dışında yapılan değişiklikleri hemen görmek için F5 kullanın.
 
 Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştırır. Gerçek paket işlemi başlatmaz.
+
+Kurulu paket simgeleri tarama sonrasında arka planda Windows `AppsFolder` kabuk listesinden alınır ve süreç belleğinde önbelleğe alınır. Eşleşme paket adına göre yapılır; bulunan 64×64 PNG simgeler katalog dışı kartlarda, seçim penceresinde ve terminal sonuçlarında kullanılır. Gömülü marka logosu olan kartlar kendi logosunu kullanmaya devam eder; logo yüklenemezse veya logosu olmayan bir kurulu paketse kabuk simgesine düşülür. Windows listesinde bulunamayan uygulamalar için mevcut jenerik simge/baş harf yedeği korunur.
 
 ### İşlem akışı
 

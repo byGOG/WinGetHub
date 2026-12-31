@@ -6,7 +6,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 
 | Alan | Durum | Sonraki iş |
 | --- | --- | --- |
-| Katalog ve logolar | Şema 1 gömülü katalog, doğrulama, HTTPS resmi siteler, kategori ve uygulama logoları. App Installer resmî simgesiyle katalogda | Katalog/marka verisini ağdan yenileme ve atomik önbellek |
+| Katalog ve logolar | Şema 1 gömülü katalog, doğrulama, HTTPS resmi siteler, kategori ve uygulama logoları. App Installer resmî simgesiyle katalogda; katalog dışı ve logosu olmayan kurulu paketlerde Windows `AppsFolder` kabuk simgesi | Katalog/marka verisini ağdan yenileme ve atomik önbellek |
 | Arama ve kategoriler | Türkçe/ASCII arama, 21 kategori için özgün renkli simgeler, liste/kart görünümü, kategori ve durum filtreleri | Yüksek DPI ve ekran okuyucu canlı duyuruları |
 | WinGet tarama | Açılış ve F5 taraması, EN/TR tablo ayrıştırma, eksik sonuçlarda tam kimlik doğrulaması, belirsiz durum, bir saatlik önbellek ve işlem sonrası hedefli yenileme | WinGet API veya daha kapsamlı yerel dil/Unicode testleri |
 | Paket işlemleri | Katalog kaynaklı kurulum, güncelleme, kaldırma ve önbelleğe indirme planları; ek paketler; açık işlem planı onayı; seri kuyruk, canlı log, ilerleme ve durdurma | Kaynak anlaşmaları, Store retry, ek paket sürüm/skip doğrulaması, WebView2 bağımlılığı, etkileşimli fallback |
@@ -31,6 +31,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.19** — Kurulu paket simgeleri Windows `AppsFolder` kabuk listesinden 64×64 PNG olarak çıkarılıyor. Katalog dışı ve logosu olmayan kurulu kartlarda, seçim penceresinde ve terminal sonuçlarında gerçek uygulama simgesi gösteriliyor; gömülü marka logoları ve erişilemeyen durumlarda jenerik yedek korunuyor.
 - **0.6.18** — Katalog dışı kurulu paketler Güncelleme Merkezi'nde seçilip güncellenebiliyor. WinGet kimliği ve kaynağı Rust tarafından doğrulanıyor; güncelleme sonrası paket durumu tam taramayla yenileniyor ve işlem geçmişe kaydediliyor.
 - **0.6.17** — Kalıcı işlem geçmişi ve hata merkezi eklendi. Son 20 paket işlemi zaman, sonuç ve logla saklanıyor; başarısız işlemler tekrar denenebiliyor, loglar panoya kopyalanabiliyor veya dosyaya kaydedilebiliyor.
 - **0.6.16** — WinGet kaynak anlaşmaları açık onayla kabul ediliyor. Anlaşma gerektiren bir işlem başarısız olursa kuyruk penceresinde **Anlaşmaları kabul et ve yeniden dene** aksiyonu çıkar ve işlem `--accept-source-agreements` ile yeniden denenir.
