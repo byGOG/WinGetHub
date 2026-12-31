@@ -73,6 +73,22 @@ fn operation_arguments_are_separate() {
 }
 
 #[test]
+fn app_installer_can_be_upgraded_from_the_catalog() {
+    let c = Catalog::bundled().unwrap();
+    assert!(c.applications.iter().any(|a| a.name == "App Installer" && a.id.as_deref() == Some("Microsoft.AppInstaller")));
+    let plans = c
+        .plan(&["App Installer".into()], Operation::Upgrade, Path::new("cache"))
+        .unwrap();
+    assert_eq!(plans.len(), 1);
+    assert_eq!(plans[0].id, "Microsoft.AppInstaller");
+    assert_eq!(plans[0].source, "winget");
+    assert_eq!(
+        plans[0].args,
+        ["upgrade", "--id", "Microsoft.AppInstaller", "--exact", "--source", "winget", "--disable-interactivity"]
+    );
+}
+
+#[test]
 fn non_packages_and_unknown_names_cannot_be_planned() {
     let c = Catalog::bundled().unwrap();
     for name in ["Monochrome", "CTT WinUtil", "--override", "missing"] {

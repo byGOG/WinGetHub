@@ -433,6 +433,14 @@
       "Color": "#35699A"
     },
     {
+      "Name": "App Installer",
+      "Description": "Windows uygulama yükleyicisi",
+      "Id": "Microsoft.AppInstaller",
+      "Category": "Sistem Araçları",
+      "Initial": "A",
+      "Color": "#2F8F6B"
+    },
+    {
       "Name": "PowerToys",
       "Description": "Windows üretkenlik araçları",
       "Id": "Microsoft.PowerToys",

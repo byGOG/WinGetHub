@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.8 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.9 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -23,7 +23,7 @@ Bu önizleme için WebView2 gerekir. Paket işlemleri için WinGet kullanılır.
 
 ## İlk kullanım
 
-- **Keşfet** — 21 kategorideki 154 kaydı uygulama adına veya paket kimliğine göre ara. Liste ve kart görünümü arasında geçiş yap.
+- **Keşfet** — 21 kategorideki 155 kaydı uygulama adına veya paket kimliğine göre ara. Liste ve kart görünümü arasında geçiş yap.
 - **Kur** — Kurulu olmayan uygulamaları seç, listeyi gözden geçir ve işlemi onayla. **Önbelleğe indir** ile desteklenen yükleyicileri kurmadan saklayabilirsin.
 - **Güncelle** — Güncelleme Merkezi'nde sunulan sürümleri incele. İstemediğin sürümleri gizleyebilirsin. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
 - **Takip et** — İşlem penceresinde WinGet komutunu, ilerlemeyi ve çıkış kodunu izle. Bir uygulamayı kaldırmak için kartındaki çöp kutusunu kullan.
