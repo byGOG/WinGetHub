@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.10
+# WinGetHub 0.6.11
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
@@ -51,7 +51,7 @@ Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştı
 
 Tarama bitince uygulamaları seçip Kur veya Önbelleğe indir düğmesini kullanın. Güncelleme Merkezi seçilenleri günceller. Kart üzerindeki çöp kutusu tek uygulamayı kaldırmak için plan açar. WinGet komutu, standart çıktı ve hata mesajları salt okunur bir panelde gösterilir. Panel gizlenirse alt çubuktan yeniden açılabilir.
 
-İndirilen dosyalar %LOCALAPPDATA%\WinGetHub\packages altında paket kimliğine göre ayrılır. WinGet başarı kodu ve klasörde boş olmayan dosya aranır. WinGetHub ayrıca bir imza doğrulaması yapmaz. Önbellekten çevrimdışı kurulum sunulmaz. Uygun olmayan seçimler atlanır. Ek paketler dahil listeyi inceleyin. Windows onayında varsayılan yanıt Hayır'dır. Son onaydan önce WinGet paketlerde değişiklik yapmaz.
+İndirilen dosyalar %LOCALAPPDATA%\WinGetHub\packages altında paket kimliğine göre ayrılır. WinGet başarı kodu ve klasörde boş olmayan dosya aranır. WinGetHub ayrıca bir imza doğrulaması yapmaz. Önbellekten çevrimdışı kurulum sunulmaz. Uygun olmayan seçimler atlanır. Ek paketler dahil listeyi inceleyin. İşlem planındaki **İşlemi başlat** düğmesi tek onaydır; ayrı bir yerel onay penceresi açılmaz. Onaydan önce WinGet paketlerde değişiklik yapmaz.
 
 Kuyruk seri ilerler. WinGetHub kaynak veya paket sözleşmelerini kendiliğinden kabul etmez. Anlaşma gereken paketler başarısız olabilir. WinGet veya yükleyici yönetici izni isteyebilir. Kalanları durdur düğmesi çalışan paketin bitmesini bekler. Pencereyi gizlemek kuyruğu durdurmaz. İlk hata ya da doğrulanamayan sonuç kalan işlemleri durdurur. Önceki değişiklikler geri alınmaz. İşlem sonrasında yalnızca işlem gören katalog paketlerinin durumu yenilenir. Bu yenileme tam tarama süresini uzatmaz.
 

@@ -268,9 +268,9 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.10","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.11","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
-  diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
+  diagnostics("Kurulum, kaldırma ve güncelleme işlem planı onaylandıktan sonra başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
 }
 function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
@@ -782,7 +782,7 @@ async function showPlan(names:string[],operation:Operation){
   const plans=await invoke<Plan[]>("plan_packages",{names:targets,operation});
   if(!popup.open||!pending.isConnected)return;
   const skipped=names.length-targets.length;
-  const warning=operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Windows onayından sonra kaldırma başlayacak.":"Windows onayından sonra paketler sırayla işlenecek. Yönetici izni istenebilir.";
+  const warning=operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Kaldırma işlemi hemen başlayacak.":"Paketler sırayla işlenecek. Yönetici izni istenebilir.";
   const list=el("div","","queue-list");
   popupTitle.textContent=verbs[operation]+" · "+plans.length+" paket";
   popupBody.replaceChildren(diagnostics(warning),list);
@@ -792,7 +792,7 @@ async function showPlan(names:string[],operation:Operation){
    item.append(el("summary",p.name+" · "+p.id+" · "+p.source),el("pre","winget "+p.args.join(" ")));
    list.append(item);
   }
-  const proceed=button(verbs[operation]+" →","Windows onayına geç",()=>{
+  const proceed=button(verbs[operation]+" →","İşlemi başlat",()=>{
    if(running||!proceed.isConnected||!popup.open)return;
    if(scanning&&operation!=="download"){popupBody.replaceChildren(diagnostics("Tarama tamamlandığında planı yeniden açın."));return;}
    proceed.disabled=true;popup.close();void startQueue(targets,operation,plans);
@@ -815,7 +815,7 @@ function terminalLogo(name:string){
 }
 async function startQueue(names:string[],operation:Operation,plans:Plan[]){
  running=true;setSelection();sync.disabled=true;notice.hidden=false;notice.textContent="Kuyruğu göster";
- const line=el("p","Windows onayı bekleniyor…");
+ const line=el("p","İşlem başlatılıyor…");
  line.setAttribute("role","status");
  const log=el("pre","","console-output");
  log.tabIndex=0;

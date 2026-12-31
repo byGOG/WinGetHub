@@ -10,7 +10,7 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 | Resolve-WingetExecutable | WindowsApps alias; komut satırı araması yok | App Installer paket konumunu güvenli WinRT/Windows API ile bulma, eksik alias onarım akışı |
 | Start/Complete-SystemScan, ConvertFrom-WingetUpgradeOutput | Açılış/F5 taraması, EN/TR tablo ayrıştırma, eksik sonuçlarda iki eşzamanlı tam kimlik sorgusu, belirsiz durum, 1 saatlik açılış önbelleği ve paket işlemi sonrası hedefli yenileme, F5 ile zorunlu yenileme | WinGet API veya daha kapsamlı yerel dil/Unicode testleri |
 | Invoke-WingetSearchInTerminal, Show-AppDetail, Get-AppDetail* | Ayrıntı panelinde WinGet sürümü, teknik bilgiler ve ham çıktı. Hakkında bölümünde yalnızca uygulama ve kategori sayıları katalog özeti olarak gösterilir | Harici paket araması ve daha kapsamlı metadata yerelleştirmesi |
-| Start-NextInstall, Get-PackageOperationArguments, Initialize-MicrosoftStoreSource, Add-RequiredPackageDependencies | v0.3.0 katalog kaynaklı paket işlemleri, Windows onayı, ek paket listesi | kaynak anlaşmaları, Store retry, ek paket sürümü/skip doğrulaması, WebView2 bağımlılığı, etkileşimli fallback |
+| Start-NextInstall, Get-PackageOperationArguments, Initialize-MicrosoftStoreSource, Add-RequiredPackageDependencies | v0.3.0 katalog kaynaklı paket işlemleri, açık işlem planı onayı, ek paket listesi | kaynak anlaşmaları, Store retry, ek paket sürümü/skip doğrulaması, WebView2 bağımlılığı, etkileşimli fallback |
 | Start-InstallQueueExecution, Complete-InstallQueue, Test-PackageOperationApplied | Aktif paket ve sonuç satırlarında yerel logolar, renkli canlı WinGet komutu, ilerleme, uyarı, hata ve sonuç satırları, seri kuyruk, kalanları durdurma, durum doğrulama, ilerleme, hata ve çıkış kodu | Discord pencere watcher değerlendirmesi |
 | Request-AppUninstall | Açık kaldırma onayı, tam kimlik, sonuç ve tarama | Sandbox doğrulaması |
 | Save-TamgaOfflineReceipt, paket indirme | v0.3.1 onaylı WinGet indirme kuyruğu, paket başına klasör ve boş dosya kontrolü | Makbuz, ek doğrulama ve çevrimdışı kurulum |
@@ -26,8 +26,8 @@ Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 sat�
 ## Güvenlik ve yayın kapıları
 
 - Komut tipi, kimlik ve kaynak Rust tarafında seçilir. Ham shell, `cmd /C`, PowerShell `iex`, rastgele parametre ve yükseltilmiş sürekli süreç kullanılmaz.
-- v0.3.0 sürümünde kurulum, yükseltme ve kaldırma için Windows onayı gerekir. Salt okunur komutlar için de anlaşmalar otomatik kabul edilmez.
-- Önbelleğe indirme de açık Windows onayı gerektirir. Paket testleri örnek WinGet yanıtlarıyla çalışır.
+- v0.3.0 sürümünde kurulum, yükseltme ve kaldırma için açık işlem planı onayı gerekir. Ayrı bir yerel onay penceresi açılmaz. Salt okunur komutlar için de anlaşmalar otomatik kabul edilmez.
+- Önbelleğe indirme de açık işlem planı onayı gerektirir. Paket testleri örnek WinGet yanıtlarıyla çalışır.
 - Yeni binary ve katalog dağıtımından önce Windows 10/11 testleri, dependency lock dosyaları, imzalı sürüm ve geri dönüş planı. Eski başlatıcı korunur. Kararlı sürüm öncesinde özellik matrisi tamamlanmalı.
 
 ## Test durumu
@@ -98,3 +98,7 @@ App Installer (Microsoft.AppInstaller) resmî simgesiyle kataloğa eklendi. Böy
 ## WinGetHub 0.6.10
 
 Sol menüdeki 21 kategoriye ve Tüm uygulamalar kaydına özgün SVG simgeler eklendi. Her kategori kendi renkli simge kutucuğunu kullanıyor; simgeler tema ve yoğunluk ayarlarına uyum sağlıyor.
+
+## WinGetHub 0.6.11
+
+Paket işlemlerinde açılan yerel “WinGetHub · WinGet onayı” penceresi kaldırıldı. Kurulum, güncelleme, kaldırma ve önbelleğe indirme yalnızca işlem planındaki **İşlemi başlat** düğmesiyle onaylanıyor. WinGet işlemleri onaydan hemen sonra başlıyor; yönetici izni gerekirse UAC isteniyor.

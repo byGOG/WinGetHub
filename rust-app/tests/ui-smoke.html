@@ -302,7 +302,7 @@ try {
   action.click();
   await new Promise(resolve=>setTimeout(resolve,20));
  };
- const proceed=()=>find('button[aria-label="Windows onayına geç"]');
+ const proceed=()=>find('button[aria-label="İşlemi başlat"]');
  assert(!find(".actions .primary").disabled,"Missing package not eligible for install");
  assert(find(".actions").scrollWidth<=find(".actions").clientWidth,"Action bar overflow");
  await openPlan("download");
