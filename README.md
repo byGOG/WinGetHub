@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.13 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.14 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -93,6 +93,8 @@ Windows derlemesi için:
 ```powershell
 npm run tauri -- build --no-bundle
 ```
+
+Sürüm numarası yalnızca `rust-app/package.json` içinde tutulur. `rust-app` klasöründe `npm run version:sync` türetilmiş dosyaları ve `src/generated/version.ts` dosyasını günceller; `npm run version:bump patch` sürümü artırır. `v*` etiketi push edildiğinde `.github/workflows/release.yml` Windows derlemesini, ZIP arşivini, `SHA256SUMS.txt` dosyasını ve GitHub Release'i otomatik yayınlar.
 
 [Derleme ve testler](rust-app/README.md) · [Geçiş envanteri](rust-app/MIGRATION.md) · [Geri bildirim](https://github.com/byGOG/WinGetHub/issues) · [GitHub Actions derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml)
 

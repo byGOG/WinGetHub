@@ -13,7 +13,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 | Güncelleme Merkezi | Kurulu/sunulan sürüm çiftleri, sürüm bazlı gizleme ve geri alma, belirsiz sürümler, özel logo ve başlık, App Installer güncelleme desteği | Katalog dışı diğer paketler için güncelleme seçimi |
 | PowerShell betikleri | Katalogdaki sabit komutlar, doğrudan çalıştırma, ayrıntı panelinden yönetici olarak çalıştırma, UTF-8 BOM dosya desteği, ek onay penceresi yok | Canlı Windows doğrulaması |
 | Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler | Yüksek DPI ve erişilebilirlik |
-| Dağıtım | GitHub Releases `v0.6.12`, tek komut PowerShell indirme, güncel README, core/ui/windows CI | İmzalı sürüm ve geri dönüş planı |
+| Dağıtım | GitHub Releases, tek komut curl.exe indirme, güncel README, core/ui/windows CI ve etiketle otomatik release | İmzalı sürüm ve geri dönüş planı |
 | Kalıcı hata geçmişi | Henüz yok | Failure Center, retry ve güvenli log |
 
 ## Güvenlik ve yayın kapıları
@@ -31,6 +31,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.14** — Sürüm yalnızca `package.json` içinde tutuluyor; türetilmiş dosyalar senkronize ediliyor. `v*` etiketi Release iş akışını tetikleyip EXE, ZIP, SHA-256 ve GitHub sürümünü otomatik yayınlıyor.
 - **0.6.13** — Eski PowerShell/WPF uygulaması ve kullanılmayan eski görseller kaldırıldı; README ve CI adları yalnızca WinGetHub adını kullanıyor.
 - **0.6.12** — Renkli modern araç menüsü, ikonlu Ayarlar bölümleri, yeni davranış seçenekleri ve hızlı işlemler.
 - **0.6.11** — Paket işlemlerindeki yerel onay penceresi kaldırıldı; işlem planındaki **İşlemi başlat** tek onay oldu.
