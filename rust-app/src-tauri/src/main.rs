@@ -2,6 +2,7 @@
 
 mod packages;
 mod scripts;
+mod icons;
 use wingethub_core::inventory::{self, Inventory, SystemShortcut};
 use wingethub_core::{Catalog, ExternalPackage, Operation, Plan, ReadOperation, ReadResult};
 use tauri_plugin_opener::OpenerExt;
@@ -85,6 +86,13 @@ async fn package_details(name: String) -> Result<ReadResult, String> {
 }
 
 #[tauri::command]
+async fn installed_icons(requests: Vec<icons::IconRequest>) -> Result<Vec<icons::InstalledIcon>, String> {
+    tauri::async_runtime::spawn_blocking(move || icons::resolve(requests))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn launch_application(app: tauri::AppHandle, name: String) -> Result<(), String> {
     let path = inventory::launch_target(&name)?;
     app.opener()
@@ -128,6 +136,7 @@ fn main() {
             scan_system,
             check_package,
             package_details,
+            installed_icons,
             launch_application,
             open_system_tool
         ])
