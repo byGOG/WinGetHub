@@ -5,6 +5,7 @@ import "./appearance.css";
 import {appearancePanel,prefs} from "./appearance";
 import { logoPaths } from "./generated/logo-paths";
 import { APP_VERSION } from "./generated/version";
+import { isNewerVersion, latestRelease, type LatestRelease } from "./update";
 import { glyph, type IconName } from "./icons";
 import { hiddenVersion, readSnapshot, type Snapshot, cachedResult, updateSummary, type CachedLookup, installedVersionKnown, updateKind, searchMatch } from "./package-status";
 
@@ -177,6 +178,7 @@ const sync=button("","WinGet ile yeniden tara (F5)",()=>void scan(),"sync");sync
 topLine.append(heading,searchBox,sync);
 const stats=el("div","","stats");const catalogStat=el("span","Katalog yükleniyor…","pill");const installedStat=el("span","Tarama bekleniyor","pill");const updateStat=el("span","Güncellemeler —","pill");
 stats.append(catalogStat,installedStat,updateStat);top.append(topLine,stats);
+const updateBanner=el("div","","update-banner");updateBanner.hidden=true;updateBanner.setAttribute("role","status");
 const sectionHeading=el("div","","section-heading");const categoryTitle=el("h2","Tüm uygulamalar");const help=button("F1","Klavye yardımı",showHelp);const status=el("span","","muted");sectionHeading.append(categoryTitle,status,help);
 const notice=button("Kuyruğu göster","İşlem kuyruğunu göster",showQueue,"notice");notice.hidden=true;
 const filters=el("div","","filter-strip");
@@ -211,7 +213,7 @@ const upgrade=button("Seçilenleri güncelle","Seçilenleri güncelle",()=>showP
 upgrade.prepend(glyph("refresh"));
 actions.append(total,clear,all,cache,download,install);
 scanBar.append(scanNote,notice);
-workspace.append(top,sectionHeading,viewBar,grid,actions,scanBar);
+workspace.append(top,updateBanner,sectionHeading,viewBar,grid,actions,scanBar);
 const popup=el("dialog","","popup");const popupTitle=el("h2");const popupBody=el("div","","popup-body");popupTitle.id="popup-title";popup.setAttribute("aria-labelledby","popup-title");
 const popupHead=el("div","","popup-head");popupHead.append(popupTitle,button("×","Kapat",()=>popup.close(),"icon-button"));popup.append(popupHead,popupBody);root.append(popup);
 const drawer=el("dialog","","drawer");const drawerTitle=el("h2","Uygulama ayrıntıları");drawerTitle.id="drawer-title";drawer.setAttribute("aria-labelledby","drawer-title");
@@ -240,6 +242,38 @@ function diagnostics(text:string){return el("p",text,"panel-note");}
 function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları kapat"));}
 function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=String(e);}
 async function openTool(target:"activation"|"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
+let releaseInfo:LatestRelease|null=null;
+let releaseCheck:"idle"|"checking"|"done"="idle";
+function showUpdateBanner(release:LatestRelease){
+ if(releaseInfo?.version===release.version&&!updateBanner.hidden)return;
+ releaseInfo=release;
+ const mark=el("span","","update-banner-icon");mark.append(glyph("sparkles"));
+ const copy=el("div","","update-banner-copy");
+ copy.append(el("strong","Yeni sürüm "+release.version+" mevcut"),el("small","Şu anki sürüm "+APP_VERSION+" · güncellemeyi indirebilirsin","muted"));
+ const download=button("İndir","Yeni sürümü indir",()=>void openReleasesPage(),"primary update-download");download.prepend(glyph("download"));
+ const dismiss=button("×","Güncelleme bildirimini kapat",()=>{updateBanner.hidden=true;},"icon-button");
+ updateBanner.replaceChildren(mark,copy,download,dismiss);updateBanner.hidden=false;
+}
+async function openReleasesPage(){try{await invoke("open_releases_page");}catch(e){showError(e);}}
+async function checkForUpdates(manual=false){
+ if(releaseCheck==="checking")return;
+ releaseCheck="checking";
+ try{
+  const response=await fetch("https://api.github.com/repos/byGOG/WinGetHub/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const release=latestRelease(await response.json());
+  if(!release)throw Error("Sürüm bilgisi okunamadı.");
+  if(isNewerVersion(release.version,APP_VERSION)){
+   showUpdateBanner(release);
+   if(manual)scanNote.textContent="Yeni sürüm bulundu: "+release.version;
+  }else{
+   releaseInfo=null;updateBanner.hidden=true;
+   if(manual)scanNote.textContent="WinGetHub güncel: "+APP_VERSION;
+  }
+ }catch(e){
+  if(manual)scanNote.textContent="Güncelleme denetlenemedi: "+String(e);
+ }finally{releaseCheck="done";}
+}
 function scriptButton(a:Entry){
  const b=button("Çalıştır",a.Name+" PowerShell betiğini çalıştır",()=>void runScript(a),"script-launch");
  b.prepend(glyph("play"));
@@ -267,7 +301,8 @@ function showSettings(){
  openPopup("Ayarlar",appearancePanel(()=>popup.close(),{
   openCache:()=>void openTool("cache"),
   clearCache:()=>clearScanCache(),
-  clearHidden:()=>{hiddenUpdates.clear();try{localStorage.removeItem(hiddenKey);}catch{}render();}
+  clearHidden:()=>{hiddenUpdates.clear();try{localStorage.removeItem(hiddenKey);}catch{}render();},
+  checkUpdates:()=>void checkForUpdates(true)
  }));
 }
 function showAbout(){
@@ -884,3 +919,4 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[]){
 search.oninput=()=>{filter="all";render();grid.scrollTop=0;};
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key===","&&!popup.open&&!drawer.open){e.preventDefault();showSettings();}else if(e.key==="F5"){e.preventDefault();void scan();}else if(e.key==="F1"){e.preventDefault();showHelp();}else if(e.ctrlKey&&e.key.toLowerCase()==="f"){e.preventDefault();search.focus();}});
 invoke<Catalog>("catalog").then(data=>{catalog=data;category="";renderNav();if(!restoreInventory(data)){render();if(prefs.startup==="auto")void scan(false);}}).catch(showError);
+void checkForUpdates();

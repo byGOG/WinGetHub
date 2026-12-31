@@ -6,6 +6,13 @@ const fullScans=warmStart?1:2;
 let activationOpened=false;
 let probe="ready",directRuns=[];
 let attempts=[],scans=0,firefoxChecks=0,checks=0;
+let releaseTag="v0.6.14",releaseOpened=false;
+const nativeFetch=window.fetch.bind(window);
+window.fetch=async (input,init)=>{
+ const url=typeof input==="string"?input:input instanceof URL?input.href:String(input.url);
+ if(url==="https://api.github.com/repos/byGOG/WinGetHub/releases/latest")return new Response(JSON.stringify({tag_name:releaseTag,html_url:"https://github.com/byGOG/WinGetHub/releases/tag/"+releaseTag,draft:false,prerelease:false}),{status:200,headers:{"Content-Type":"application/json"}});
+ return nativeFetch(input,init);
+};
 window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=>{
  if(command==="read_winget"&&args.operation==="version"){
   if(probe==="missing")throw Error("WinGet bulunamadı.").message;
@@ -13,6 +20,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   return {success:true,stdout:"v1.30.320"};
  }
  if(command==="open_system_tool"&&args.target==="activation"){activationOpened=true;return;}
+ if(command==="open_releases_page"){releaseOpened=true;return;}
  if(command==="run_catalog_script"){
   if(!args.name||typeof args.elevated!=="boolean"||Object.keys(args).length!==2)throw Error("Invalid direct script request");
   directRuns.push({name:args.name,elevated:args.elevated});return true;
@@ -124,6 +132,7 @@ try {
  assert(document.querySelectorAll(".pref-section").length===4&&find(".pref-section-icon svg"),"Modern settings sections");
  for(const name of ["startup","external","glow","tools"])assert(find('.preferences select[name="'+name+'"]'),"Missing setting "+name);
  assert(find('button[aria-label="Önbellek klasörünü aç"]')&&find('button[aria-label="Tarama önbelleğini temizle"]')&&find('button[aria-label="Gizlenen güncellemeleri sıfırla"]'),"Missing quick settings actions");
+ assert(find('button[aria-label="Yeni sürüm var mı denetle"]'),"Missing update check action");
  const prefKey="wingethub.appearance.v1";
  const prefRoot=document.documentElement;
  for(const mode of ["graphite","black","night","system","light"]){
@@ -183,11 +192,21 @@ try {
  openPrefs();
  assert(find('.pref-density [data-value="compact"]').getAttribute("aria-pressed")==="true","Density not retained");
  for(const [name,value] of [["startup","cache"],["external","hide"],["glow","off"],["tools","sade"]])assert(find('.preferences select[name="'+name+'"]').value===value,"Preference not retained: "+name);
+ releaseTag="v0.6.16";
+ find('button[aria-label="Yeni sürüm var mı denetle"]').click();
+ for(let n=0;n<40&&find(".update-banner").hidden;n++)await new Promise(resolve=>setTimeout(resolve,25));
+ assert(!find(".update-banner").hidden&&find(".update-banner-copy").textContent.includes("0.6.16"),"Update banner missing");
  find(".preferences footer button").click();
  assert(prefRoot.dataset.palette==="night"&&prefRoot.dataset.icons==="normal","Preference reset");
  assert(prefRoot.dataset.glow==="on"&&prefRoot.dataset.tools==="colorful"&&prefRoot.dataset.external==="show"&&prefRoot.dataset.startup==="auto","New preference reset");
  assert(JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time===savedTime,"Preference reset lost cache");
  find(".preferences .primary").click();
+ assert(!find(".update-banner").hidden,"Update banner disappeared after closing settings");
+ find(".update-banner .update-download").click();
+ await new Promise(resolve=>setTimeout(resolve,15));
+ assert(releaseOpened,"Update download did not open releases page");
+ find(".update-banner .icon-button").click();
+ assert(find(".update-banner").hidden,"Update banner did not dismiss");
  const y=toolDock.getBoundingClientRect().top;
  find("nav").scrollTop=500;
  assert(toolDock.getBoundingClientRect().top===y&&toolDock.getBoundingClientRect().bottom<=innerHeight,"Sidebar overflow");
