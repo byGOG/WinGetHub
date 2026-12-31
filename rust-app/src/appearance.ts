@@ -26,7 +26,7 @@ light.addEventListener("change",apply);
 function node<K extends keyof HTMLElementTagNameMap>(tag:K,text="",cls=""){
  const n=document.createElement(tag); n.textContent=text;n.className=cls;return n;
 }
-export type PanelActions={openCache?:()=>void;clearCache?:()=>void;clearHidden?:()=>void};
+export type PanelActions={openCache?:()=>void;clearCache?:()=>void;clearHidden?:()=>void;checkUpdates?:()=>void};
 
 export function appearancePanel(close:()=>void,actions:PanelActions={}){
  const panel=node("section","","preferences");
@@ -101,6 +101,7 @@ export function appearancePanel(close:()=>void,actions:PanelActions={}){
   else b.onclick=()=>{try{fn();status.textContent=done;}catch(e){status.textContent=String(e);}};
   quickActions.append(b);
  }
+ action("Güncellemeyi denetle","Yeni sürüm var mı denetle",actions.checkUpdates,"Güncelleme denetleniyor…");
  action("Önbellek klasörünü aç","Önbellek klasörünü aç",actions.openCache,"Önbellek klasörü açıldı.");
  action("Tarama önbelleğini temizle","Tarama önbelleğini temizle",actions.clearCache,"Tarama önbelleği temizlendi.");
  action("Gizlenen güncellemeleri sıfırla","Gizlenen güncellemeleri sıfırla",actions.clearHidden,"Gizlenen güncellemeler sıfırlandı.");

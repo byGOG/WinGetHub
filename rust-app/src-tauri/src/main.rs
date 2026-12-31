@@ -33,6 +33,13 @@ fn open_website(app: tauri::AppHandle, name: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn open_releases_page(app: tauri::AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url("https://github.com/byGOG/WinGetHub/releases/latest", None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn scan_system() -> Result<Inventory, String> {
     tauri::async_runtime::spawn_blocking(inventory::scan)
         .await
@@ -92,6 +99,7 @@ fn main() {
             scripts::run_catalog_script,
             read_winget,
             open_website,
+            open_releases_page,
             scan_system,
             check_package,
             package_details,
