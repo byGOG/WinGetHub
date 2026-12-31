@@ -25,6 +25,8 @@
 :root :is(.muted,.side-label,.stats .pill,.scan-note,.search-box input::placeholder,.filter-strip button,.modes button,nav button,.actions .quiet) {color:var(--soft);}
 :root :is(.stats .pill:last-child,.visibility-toggle,.side-icon,.sync) {color:var(--accent);}
 :root .side-icon {background:var(--tint);}
+:root .side-icon.update-logo {background:#4b3715;border:1px solid #8a6423;color:#fce0a2;}
+:root .side-icon.update-logo img {width:24px;height:24px;object-fit:contain;display:block;}
 :root :is(.nav-count,kbd,.section-heading button,.modes,.view-bar select,.sync,.actions .folder,.preferences select,.preferences button) {color:var(--ink);background:var(--control);border-color:var(--line);}
 :root :is(.search-box,.actions,.drawer,.popup,.popup>.popup-head,.drawer-footer,.update-dashboard) {background:var(--surface);color:var(--ink);border-color:var(--line);}
 :root .search-box input {color:var(--ink);}
@@ -104,6 +106,7 @@
 :root[data-palette=light] .actions .quiet:hover {color:var(--ink);background:var(--hover);}
 :root[data-palette=light] .popup-body .muted {color:var(--soft);}
 :root[data-palette=light] .update-dashboard .primary {background:var(--accent);color:white;}
+:root[data-palette=light] .update-kicker {color:#8a5a0a;}
 :root[data-palette=light] .update-dashboard .metric p {color:#c8d7e9;}
 :root[data-palette=light] .selection-window .popup-body {background:var(--surface);color:var(--ink);--soft:#30445e;}
 :root[data-palette=light] .selection-window .selection-item {--soft:#c8d7e9;}

@@ -139,7 +139,7 @@ const source=(a:Entry)=>a.InstallArguments?.includes("msstore")?"Microsoft Store
 const website=(a:Entry)=>!!(a.Url||catalog?.OfficialWebsites[a.Name]);
 
 const shell=el("div","","shell");root.append(shell);
-const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const brandImg=el("img");brandImg.src="/brand-logos/wingethub.png";brandImg.alt="";
+const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const brandImg=el("img");brandImg.src="/brand-logos/wingethub.png";brandImg.alt="";const updateCenterLogo="/brand-logos/update-center.png";
 const brandText=el("div");brandText.append(el("strong","WinGetHub"),el("p","Uygulama merkezi","muted"));brand.append(brandImg,brandText);
 const nav=el("nav");nav.setAttribute("aria-label","Kategoriler");
 const sideTools=el("div","","side-tools");
@@ -245,14 +245,15 @@ function showAbout(){
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.7","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.8","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme yalnızca Windows onayıyla başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
 }
 function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
- const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Güncelleme Merkezi":"refresh","Microsoft Defender":"shield","UAC Ayarları":"settings","Ayarlar":"settings","Hakkında":"info","WinGet":"terminal"};
- const mark=el("span","","side-icon");mark.append(glyph(types[label]??"info"));b.append(mark,text,el("span","›","muted"));
+ const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Microsoft Defender":"shield","UAC Ayarları":"settings","Ayarlar":"settings","Hakkında":"info","WinGet":"terminal"};
+ const mark=el("span","","side-icon");
+ if(label==="Güncelleme Merkezi"){mark.classList.add("update-logo");const logo=el("img");logo.src=updateCenterLogo;logo.alt="";mark.append(logo);}else mark.append(glyph(types[label]??"info"));b.append(mark,text,el("span","›","muted"));
  if(label==="Güncelleme Merkezi")b.classList.toggle("active",updatesView);
  return b;
 }
@@ -465,8 +466,11 @@ function renderStats(){
 function updateDashboard(){
  const n=updateCounts();const dash=el("section","","update-dashboard");
  const title=el("div","","update-dashboard-head");
- const copy=el("div");copy.append(el("h3","Uygulama güncellemeleri"),el("p",lastScan?"Son tarama: "+lastScan:"Sistem taraması bekleniyor","muted"));
- const refresh=button(scanning?"Taranıyor…":"↻ Yenile","Güncellemeleri yeniden tara",()=>void scan());refresh.disabled=scanning;title.append(copy,refresh);
+ const heading=el("div","","update-heading");
+ const mark=el("span","","update-mark");const markImg=el("img");markImg.src=updateCenterLogo;markImg.alt="";mark.append(markImg);
+ const copy=el("div","","update-copy");copy.append(el("small","WINGETHUB  /  WINGET","update-kicker"),el("h3","Güncelleme Merkezi"),el("p",lastScan?"Son tarama: "+lastScan:"Sistem taraması bekleniyor","muted"));
+ const refresh=button(scanning?"Taranıyor…":"Yenile","Güncellemeleri yeniden tara",()=>void scan());refresh.disabled=scanning;refresh.prepend(glyph("refresh"));
+ heading.append(mark,copy);title.append(heading,refresh);
  const filters=el("div","","update-filters");
  for(const [value,label,num] of [["all","Tümü",n.confirmed+n.review],["update","Güncelleme",n.confirmed],["review","Sürümü belirsiz",n.review],["hidden","Gizlenenler",n.concealed]] as const){
   const b=button(label+" · "+num,label,()=>{updateFilter=value;render();},updateFilter===value?"active":"");b.setAttribute("aria-pressed",String(updateFilter===value));filters.append(b);
@@ -530,7 +534,7 @@ function render(){
    const known=new Set(catalog.Applications.map(a=>a.Id?.toLowerCase()));
    for(const p of inventory.packages.filter(p=>matchesUpdate(p)&&!known.has(p.id.toLowerCase())&&(searchMatch(search.value,p.name,p.id)))){
     renderedRows++;
-    const row=el("article","","app-card update-card external");const content=el("div","","app-content");content.append(el("h2",p.name),el("p","Katalog dışı · "+p.id,"muted"),versionPair(p),visibilityButton(p,p.name));row.append(el("div","↻","app-icon"),content,hidden(p)?el("span","GİZLENDİ","state unknown"):el("span",labels[updateKind(p)!],"state "+updateKind(p)));grid.append(row);
+    const row=el("article","","app-card update-card external");const content=el("div","","app-content");content.append(el("h2",p.name),el("p","Katalog dışı · "+p.id,"muted"),versionPair(p),visibilityButton(p,p.name));const mark=el("div","","app-icon update-fallback");mark.setAttribute("aria-hidden","true");mark.append(glyph("refresh"));row.append(mark,content,hidden(p)?el("span","GİZLENDİ","state unknown"):el("span",labels[updateKind(p)!],"state "+updateKind(p)));grid.append(row);
    }
  }
  if(updatesView)status.textContent=renderedRows+" paket";

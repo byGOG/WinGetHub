@@ -86,3 +86,7 @@ Betik metni Windows PowerShell 5.1’in kod sayfasından bağımsız okunması i
 ## WinGetHub 0.6.7
 
 Arayüzdeki **İncele** düğmesi ve betik önizleme diyaloğu kaldırıldı. PowerShell kaydındaki **Çalıştır** katalog komutunu doğrudan başlatır; **Yönetici olarak çalıştır** ayrıntı panelinde UAC onayıyla aynı komutu çalıştırır. Microsoft Activation Scripts için Windows Etkinleştirme ayarları kısayolu ayrıntı panelinde korunur. Önizleme arka uç komutları ileride kullanılmak üzere kayıtlı kalır.
+
+## WinGetHub 0.6.8
+
+Güncelleme Merkezi, eski sürümdeki özel `update-center-icon.png` logosunu kenar çubuğunda ve başlık kartında kullanıyor. Başlığa gradyan çizgi, alt başlık ve yenile simgesi eklendi. Katalog dışı güncelleme kartları ham metin yerine SVG yenile simgesi gösteriyor.

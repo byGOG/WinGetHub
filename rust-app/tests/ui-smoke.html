@@ -44,7 +44,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   return data;
  }
  if(command==="scan_system")scans++;
- if(command==="scan_system")return {winget_version:"v1",packages:[],complete:false,error:"Kısmi tarama"};
+ if(command==="scan_system")return {winget_version:"v1",packages:[{name:"Taşınabilir Araç",id:"Vendor.ExternalTool",installed:"1.0.0",available:"2.0.0",source:"winget"}],complete:false,error:"Kısmi tarama"};
  if(command==="check_package"){
   checks++;
   if(args.name==="Google Chrome")return {name:args.name,id:"Google.Chrome",installed:"123",available:"124",source:"winget"};
@@ -82,6 +82,10 @@ try {
  const brand=find(".brand");
  assert(brand.querySelector("strong").textContent==="WinGetHub"&&brand.scrollWidth<=brand.clientWidth+1,"Brand name or width");
  assert(brand.querySelector("img").getAttribute("src")==="/brand-logos/wingethub.png","Brand icon");
+ const updateNavLogo=find('button[aria-label="Güncelleme Merkezi"] .side-icon img');
+ assert(updateNavLogo?.getAttribute("src")==="/brand-logos/update-center.png","Update Center sidebar logo");
+ const updatePng=new DataView(await (await fetch(updateNavLogo.src)).arrayBuffer());
+ assert(updatePng.getUint32(0)===0x89504e47&&updatePng.getUint32(16)===100&&updatePng.getUint32(20)===100,"Invalid Update Center logo PNG");
  const brands = {
    "uBlock Origin":"ublock-origin", "TWP Translate Web Pages":"twp", "Firefox Relay":"firefox-relay",
    "WinRAR":"winrar", "Proton VPN":"proton-vpn", "Yahoo Mail":"yahoo-mail"
@@ -311,7 +315,12 @@ try {
  backdrop(find("dialog[open]"));
  find('button[aria-label="Güncelleme Merkezi"]').click();
  assert(find(".actions .primary").hidden,"Install visible in update center");
- const updateCard=()=>find(".update-card");
+ assert(find(".update-dashboard .update-mark img")?.getAttribute("src")==="/brand-logos/update-center.png","Update Center header logo");
+ assert(find(".update-dashboard-head h3").textContent==="Güncelleme Merkezi"&&find(".update-dashboard .update-kicker")?.textContent.includes("WINGET"),"Update Center heading");
+ assert(find(".update-dashboard").scrollWidth<=find(".update-dashboard").clientWidth+1,"Update Center overflow");
+ const externalFallback=find(".update-card.external .update-fallback");
+ assert(externalFallback&&externalFallback.querySelector("svg")&&!externalFallback.textContent.includes("↻"),"External update fallback icon");
+ const updateCard=()=>find(".update-card:not(.external)");
  assert(!updateCard().querySelector("input").checked,"Install selection leaked into updates");
  updateCard().click();
  assert(updateCard().querySelector("input").checked,"Upgrade selection blocked");
