@@ -1,10 +1,10 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.12
+# WinGetHub 0.6.13
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
-Mevcut Tamga 1.x PowerShell/WPF sürümü değişmeden çalışır. Bu klasör Rust + Tauri 2 + TypeScript (Vite) ile ayrı bir Windows 10/11 önizlemesidir. Tam özellik eşdeğerliği henüz yoktur.
+WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen bir Windows 10/11 uygulama merkezidir. Bu klasör önizleme sürümünün kaynak kodunu içerir.
 
 ## Çalıştırma (Windows)
 
@@ -21,7 +21,7 @@ Derlemek için `npm run tauri -- build --no-bundle`. NSIS paketini üretmek içi
 ## Paket işlemleri
 
 - Mevcut kök `catalog.json` doğrudan Rust ikilisine gömülür; şema 1, kategoriler, açıklamalar, paket kimlikleri, ek paketler, site eşlemeleri, renk ve logo anahtarları korunur.
-- 155 kayıt / 21 kategori kaynakta mevcut; arama, filtre, seçim, HTTPS resmi siteleri ve yerel marka logoları. Logolar mevcut logos.json, vendor PNG dosyaları ve iki eski gömülü görselden derlemede hazırlanır; ağ isteği gerekmez. `scripts/legacy-extras.json` önceki Tamga.ps1 içindeki DiskGenius ve YouTube Auto HD + FPS görsellerini korur; `logo-overrides.json` eski vendor eşlemelerinden taşındı.
+- 155 kayıt / 21 kategori kaynakta mevcut; arama, filtre, seçim, HTTPS resmi siteleri ve yerel marka logoları. Logolar mevcut logos.json, vendor PNG dosyaları ve iki gömülü görselden derlemede hazırlanır; ağ isteği gerekmez. `scripts/legacy-extras.json` DiskGenius ve YouTube Auto HD + FPS görsellerini sağlar; `logo-overrides.json` vendor logo eşlemelerini içerir.
 - Kurulum/güncelleme/kaldırma/indirme için katalogdan doğrulanan argüman planı. WinGet ve msstore ayrımı, Notepad++ kimliği, ek paketler ve tam kimlik eşleşmesi.
 - WinGet açılışta ve F5 ile taranır; tam paket kimliği eşleşmesi, kurulu/güncelleme durumu, güncelleme merkezi, paket ayrıntıları ve kaynak bilgisi gösterilir. Eksik veya tanınmayan çıktı belirsiz bırakılır. Kaynak anlaşmaları otomatik kabul edilmez. Start Menu kısayolu bulunduğunda kurulu uygulama açılabilir; paketler yalnızca açık onayla değiştirilir. Defender ve UAC kısayolları Windows ayarlarını açar.
 - **Kurulum, güncelleme ve kaldırma gerçek değişiklik yapar.** Önbelleğe indir seçeneği yükleyiciyi kurmadan kaydeder. PowerShell betiklerinde **Çalıştır** katalog komutunu ayrı bir pencerede hemen başlatır; ayrıntı panelindeki **Yönetici olarak çalıştır** aynı komutu UAC onayıyla çalıştırır. Uygulama verisi katalogdan gelir; frontend serbest EXE, URL, kaynak, argüman veya dosya yolu gönderemez.
