@@ -1,6 +1,6 @@
 # Tamga 1.x → WinGetHub geçiş envanteri
 
-Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 satır, 381.771 bayt), version.json 1.2.11. Katalog 154 kayıt: 96 WinGet (Store dahil), 48 URL, 10 PowerShell; 21 kategori. README'de 148 yazıyor; gerçek katalog esas alındı. Mevcut dalın kaynak dosyaları korunacak.
+Referans: main @ 32d7367503dd784c1644f933210bd4fcd288d8a8, Tamga.ps1 (5.004 satır, 381.771 bayt), version.json 1.2.11. Katalog 155 kayıt: 97 WinGet (Store dahil), 48 URL, 10 PowerShell; 21 kategori. README'de 148 yazıyor; gerçek katalog esas alındı. Mevcut dalın kaynak dosyaları korunacak.
 
 | Mevcut bileşen / fonksiyonlar | Aşama 1 (bu PR) | Tam eşdeğerlik için sonraki iş |
 | --- | --- | --- |
@@ -90,3 +90,7 @@ Arayüzdeki **İncele** düğmesi ve betik önizleme diyaloğu kaldırıldı. Po
 ## WinGetHub 0.6.8
 
 Güncelleme Merkezi, eski sürümdeki özel `update-center-icon.png` logosunu kenar çubuğunda ve başlık kartında kullanıyor. Başlığa gradyan çizgi, alt başlık ve yenile simgesi eklendi. Katalog dışı güncelleme kartları ham metin yerine SVG yenile simgesi gösteriyor.
+
+## WinGetHub 0.6.9
+
+App Installer (Microsoft.AppInstaller) resmî simgesiyle kataloğa eklendi. Böylece Güncelleme Merkezi'nde katalog içi paket olarak seçilebiliyor ve WinGet ile `winget upgrade --id Microsoft.AppInstaller --exact --source winget` planıyla güncellenebiliyor. Katalog dışı diğer paketler salt okunur kalmaya devam ediyor.

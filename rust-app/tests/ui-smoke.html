@@ -44,7 +44,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
   return data;
  }
  if(command==="scan_system")scans++;
- if(command==="scan_system")return {winget_version:"v1",packages:[{name:"Taşınabilir Araç",id:"Vendor.ExternalTool",installed:"1.0.0",available:"2.0.0",source:"winget"}],complete:false,error:"Kısmi tarama"};
+ if(command==="scan_system")return {winget_version:"v1",packages:[{name:"App Installer",id:"Microsoft.AppInstaller",installed:"1.30.319.0",available:"1.30.320",source:"winget"},{name:"Taşınabilir Araç",id:"Vendor.ExternalTool",installed:"1.0.0",available:"2.0.0",source:"winget"}],complete:false,error:"Kısmi tarama"};
  if(command==="check_package"){
   checks++;
   if(args.name==="Google Chrome")return {name:args.name,id:"Google.Chrome",installed:"123",available:"124",source:"winget"};
@@ -318,9 +318,15 @@ try {
  assert(find(".update-dashboard .update-mark img")?.getAttribute("src")==="/brand-logos/update-center.png","Update Center header logo");
  assert(find(".update-dashboard-head h3").textContent==="Güncelleme Merkezi"&&find(".update-dashboard .update-kicker")?.textContent.includes("WINGET"),"Update Center heading");
  assert(find(".update-dashboard").scrollWidth<=find(".update-dashboard").clientWidth+1,"Update Center overflow");
+ const appInstallerCard=[...document.querySelectorAll(".update-card")].find(c=>c.querySelector("h2")?.textContent==="App Installer");
+ assert(appInstallerCard&&!appInstallerCard.classList.contains("external")&&appInstallerCard.querySelector('input[aria-label="App Installer seç"]'),"App Installer cannot be selected for update");
+ const appInstallerLogo=appInstallerCard.querySelector(".app-icon img");
+ assert(appInstallerLogo?.getAttribute("src")?.startsWith("/brand-logos/"),"App Installer logo");
+ const installerPng=new DataView(await (await fetch(appInstallerLogo.src)).arrayBuffer());
+ assert(installerPng.getUint32(0)===0x89504e47&&installerPng.getUint32(16)===256&&installerPng.getUint32(20)===256,"Wrong App Installer logo");
  const externalFallback=find(".update-card.external .update-fallback");
  assert(externalFallback&&externalFallback.querySelector("svg")&&!externalFallback.textContent.includes("↻"),"External update fallback icon");
- const updateCard=()=>find(".update-card:not(.external)");
+ const updateCard=()=>[...document.querySelectorAll(".update-card")].find(c=>c.querySelector("h2")?.textContent==="Google Chrome");
  assert(!updateCard().querySelector("input").checked,"Install selection leaked into updates");
  updateCard().click();
  assert(updateCard().querySelector("input").checked,"Upgrade selection blocked");
