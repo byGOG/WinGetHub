@@ -12,8 +12,8 @@ fn catalog() -> Result<Catalog, String> {
 }
 
 #[tauri::command]
-fn plan_packages(names: Vec<String>, operation: Operation) -> Result<Vec<Plan>, String> {
-    Catalog::bundled()?.plan(&names, operation, &wingethub_core::download_directory())
+fn plan_packages(names: Vec<String>, operation: Operation, accept_source: bool) -> Result<Vec<Plan>, String> {
+    Catalog::bundled()?.plan_with_agreements(&names, operation, &wingethub_core::download_directory(), accept_source)
 }
 
 #[tauri::command]

@@ -31,6 +31,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.16** — WinGet kaynak anlaşmaları açık onayla kabul ediliyor. Anlaşma gerektiren bir işlem başarısız olursa kuyruk penceresinde **Anlaşmaları kabul et ve yeniden dene** aksiyonu çıkar ve işlem `--accept-source-agreements` ile yeniden denenir.
 - **0.6.15** — Açılışta GitHub Releases'te en son sürüm denetlenir; yeni sürüm varsa başlık altında sürüm bildirimi ve indirme düğmesi görünür. Ayarlar'daki hızlı işlemlere **Güncellemeyi denetle** eklendi.
 - **0.6.14** — Sürüm yalnızca `package.json` içinde tutuluyor; türetilmiş dosyalar senkronize ediliyor. `v*` etiketi Release iş akışını tetikleyip EXE, ZIP, SHA-256 ve GitHub sürümünü otomatik yayınlıyor.
 - **0.6.13** — Eski PowerShell/WPF uygulaması ve kullanılmayan eski görseller kaldırıldı; README ve CI adları yalnızca WinGetHub adını kullanıyor.

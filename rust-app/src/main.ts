@@ -776,7 +776,7 @@ async function showDetail(a:Entry){
  }catch(e){if(seq===detailSequence&&drawer.open)metaStatus.textContent=String(e);}
 }
 const verbs:Record<Operation,string>={install:"Kur",upgrade:"Güncelle",uninstall:"Kaldır",download:"Önbelleğe indir"};
-type Outcome={name:string;verified:boolean;message:string;code:number|null};
+type Outcome={name:string;verified:boolean;message:string;code:number|null;agreement?:string|null};
 const queueDialog=el("dialog","","popup system-dialog terminal-window");
 const queueTitle=el("h2","İşlem kuyruğu");
 const queueHead=el("div","","popup-head"),queueBody=el("div","","popup-body");
@@ -821,10 +821,10 @@ async function showPlan(names:string[],operation:Operation){
   return;
  }
  try{
-  const plans=await invoke<Plan[]>("plan_packages",{names:targets,operation});
+   const plans=await invoke<Plan[]>("plan_packages",{names:targets,operation,acceptSource:false});
   if(!popup.open||!pending.isConnected)return;
   const skipped=names.length-targets.length;
-  const warning=operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Kaldırma işlemi hemen başlayacak.":"Paketler sırayla işlenecek. Yönetici izni istenebilir.";
+   const warning=(operation==="download"?"Yükleyiciler WinGetHub önbelleğine kaydedilecek. Kurulum yapılmayacak.":operation==="uninstall"?"Uygulama verileri silinebilir. Kaldırma işlemi hemen başlayacak.":"Paketler sırayla işlenecek. Yönetici izni istenebilir.")+" WinGet kaynak anlaşmalarını otomatik kabul etmez; gerekirse işlem sonrası onay istenir.";
   const list=el("div","","queue-list");
   popupTitle.textContent=verbs[operation]+" · "+plans.length+" paket";
   popupBody.replaceChildren(diagnostics(warning),list);
@@ -837,7 +837,7 @@ async function showPlan(names:string[],operation:Operation){
   const proceed=button(verbs[operation]+" →","İşlemi başlat",()=>{
    if(running||!proceed.isConnected||!popup.open)return;
    if(scanning&&operation!=="download"){popupBody.replaceChildren(diagnostics("Tarama tamamlandığında planı yeniden açın."));return;}
-   proceed.disabled=true;popup.close();void startQueue(targets,operation,plans);
+   proceed.disabled=true;popup.close();void startQueue(targets,operation,plans,false);
   },operation==="uninstall"?"danger":"primary");
   popupBody.append(panelActions(button("Vazgeç","İşlemden vazgeç",()=>popup.close()),proceed));
  }catch(e){if(pending.isConnected)pending.textContent=String(e);}
@@ -855,7 +855,7 @@ function terminalLogo(name:string){
  }
  return icon;
 }
-async function startQueue(names:string[],operation:Operation,plans:Plan[]){
+async function startQueue(names:string[],operation:Operation,plans:Plan[],acceptSource=false){
  running=true;setSelection();sync.disabled=true;notice.hidden=false;notice.textContent="Kuyruğu göster";
  const line=el("p","İşlem başlatılıyor…");
  line.setAttribute("role","status");
@@ -880,6 +880,7 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[]){
  showQueue();
  let refresh=false;
  let changed=plans.map(p=>p.name);
+ let needsAgreement=false;
  try{
   const progress=new Channel<number>(index=>{
    if(!bar.isConnected||!plans[index])return;
@@ -890,31 +891,49 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[]){
   });
   refresh=operation!=="download";
   if(refresh)clearScanCache();
-  const results=await invoke<Outcome[]>("execute_packages",{names,operation,progress,output});
+   const results=await invoke<Outcome[]>("execute_packages",{names,operation,acceptSource,progress,output});
   changed=results.map(r=>r.name);
   if(refresh&&!changed.length)saveInventory();
   refresh=refresh&&changed.length>0;
   const done=results.filter(r=>r.verified);
   for(const r of done)(operation==="upgrade"?updateSelection:installSelection).delete(r.name);
-  const remaining=plans.length-results.length;
-  queueTitle.textContent=!results.length?"İşlem iptal edildi":remaining?"Kuyruk durdu":done.length===results.length?"İşlem tamamlandı":"İşlem doğrulanamadı";
-  line.textContent=done.length+" / "+plans.length+" tamamlandı";
+   const remaining=plans.length-results.length;
+   queueTitle.textContent=!results.length?"İşlem iptal edildi":remaining?"Kuyruk durdu":done.length===results.length?"İşlem tamamlandı":"İşlem doğrulanamadı";
+   line.textContent=done.length+" / "+plans.length+" tamamlandı";
+   if(results.some(r=>r.agreement==="source")&&!acceptSource){
+    needsAgreement=true;
+    queueTitle.textContent="Kaynak anlaşması gerekiyor";
+    line.textContent="WinGet kaynak anlaşmaları bekleniyor";
+   }
   if(results.length)write("\n");
   for(const r of results){
    const code=r.code?" · 0x"+(r.code>>>0).toString(16).toUpperCase():"";
    write((r.verified?"✓ ":"! ")+r.name+" · "+r.message+code+"\n",terminalLogo(r.name));
   }
-  if(remaining)write(remaining+" işlem başlatılmadı.\n");
+   if(remaining)write(remaining+" işlem başlatılmadı.\n");
+   if(needsAgreement)write("WinGet kaynak anlaşmalarını kabul etmek için aşağıdaki düğmeyi kullan.\n");
  }catch(e){queueTitle.textContent="İşlem doğrulanamadı";line.textContent="Hata";write("\n"+String(e));}
  finally{
   caption.replaceChildren(glyph("terminal"),el("strong","WinGet"),line);
   running=false;notice.textContent="Komut çıktısı";renderWingetReport();
-  const controls=panelActions(button("Kapat","Sonucu kapat",()=>queueDialog.close(),"primary"));
-  if(operation==="download")controls.prepend(button("Önbelleği aç","İndirilen dosyaları göster",()=>openTool("cache")));
+   const controls=panelActions();
+   if(operation==="download")controls.append(button("Önbelleği aç","İndirilen dosyaları göster",()=>openTool("cache")));
+   if(needsAgreement&&!acceptSource){
+    controls.append(button("Kapat","Sonucu kapat",()=>queueDialog.close()));
+    controls.append(button("Anlaşmaları kabul et ve yeniden dene","WinGet kaynak anlaşmalarını kabul edip işlemi yeniden dene",()=>void retryWithAgreements(names,operation),"primary"));
+   }else controls.append(button("Kapat","Sonucu kapat",()=>queueDialog.close(),"primary"));
   queueBody.replaceChildren(screen,controls);
   log.scrollTop=log.scrollHeight;
   if(refresh)void refreshChanged(changed);else render();
  }
+}
+async function retryWithAgreements(names:string[],operation:Operation){
+ if(running)return;
+ try{
+  const plans=await invoke<Plan[]>("plan_packages",{names,operation,acceptSource:true});
+  if(!plans.length)throw Error("Kaynak anlaşmalarıyla plan oluşturulamadı.");
+  await startQueue(names,operation,plans,true);
+ }catch(e){showError(e);}
 }
 search.oninput=()=>{filter="all";render();grid.scrollTop=0;};
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key===","&&!popup.open&&!drawer.open){e.preventDefault();showSettings();}else if(e.key==="F5"){e.preventDefault();void scan();}else if(e.key==="F1"){e.preventDefault();showHelp();}else if(e.ctrlKey&&e.key.toLowerCase()==="f"){e.preventDefault();search.focus();}});

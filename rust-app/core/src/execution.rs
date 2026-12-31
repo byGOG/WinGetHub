@@ -7,6 +7,7 @@ pub struct Outcome {
     pub verified: bool,
     pub message: String,
     pub code: Option<i32>,
+    pub agreement: Option<String>,
 }
 
 fn known(version: &str) -> bool {
@@ -110,7 +111,7 @@ fn apply(
     runner: &mut impl FnMut(&Plan) -> Result<ReadResult, String>,
 ) -> Outcome {
     let result = |verified, message: String, code| Outcome {
-        name: plan.name.clone(), verified, message, code,
+        name: plan.name.clone(), verified, message, code, agreement: None,
     };
     // Only plans produced by Catalog::plan reach this private function.
     let mut check = || lookup(&plan.id, &plan.source);
@@ -133,7 +134,11 @@ fn apply(
         let text = if output.stderr.trim().is_empty() { output.stdout } else { output.stderr };
         let tail = text.lines().rev().filter(|s| !s.trim().is_empty()).take(3)
             .collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("\n");
-        return result(false, format!("WinGet işlemi tamamlayamadı. {}", tail.chars().take(900).collect::<String>()), output.code);
+        let mut outcome = result(false, format!("WinGet işlemi tamamlayamadı. {}", tail.chars().take(900).collect::<String>()), output.code);
+        if source_agreement_required(&text) {
+            outcome.agreement = Some("source".into());
+        }
+        return outcome;
     }
     if operation == Operation::Download {
         return result(true, format!("Önbelleğe indirildi · {}", plan.id), output.code);
@@ -156,18 +161,51 @@ pub fn execute(
     progress: impl FnMut(usize) -> bool,
     emit: impl Fn(String) + Sync,
 ) -> Result<Vec<Outcome>, String> {
-    queue(names, operation, confirm, progress, inventory::check_id, |p| run(p, &emit))
+    execute_with_acceptance(names, operation, false, confirm, progress, emit)
 }
 
+pub fn execute_with_acceptance(
+    names: &[String],
+    operation: Operation,
+    accept_source: bool,
+    confirm: impl FnOnce(&[Plan]) -> bool,
+    progress: impl FnMut(usize) -> bool,
+    emit: impl Fn(String) + Sync,
+) -> Result<Vec<Outcome>, String> {
+    queue_with_acceptance(names, operation, accept_source, confirm, progress, inventory::check_id, |p| run(p, &emit))
+}
+
+pub fn source_agreement_required(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    lower.contains("--accept-source-agreements")
+        || lower.contains("source agreements")
+        || lower.contains("source agreement")
+        || lower.contains("kaynak anlaşma")
+        || lower.contains("kaynak anlasma")
+}
+
+#[cfg(test)]
 fn queue(
     names: &[String],
     operation: Operation,
+    confirm: impl FnOnce(&[Plan]) -> bool,
+    progress: impl FnMut(usize) -> bool,
+    lookup: impl FnMut(&str, &str) -> Result<Option<inventory::Package>, String>,
+    runner: impl FnMut(&Plan) -> Result<ReadResult, String>,
+) -> Result<Vec<Outcome>, String> {
+    queue_with_acceptance(names, operation, false, confirm, progress, lookup, runner)
+}
+
+fn queue_with_acceptance(
+    names: &[String],
+    operation: Operation,
+    accept_source: bool,
     confirm: impl FnOnce(&[Plan]) -> bool,
     mut progress: impl FnMut(usize) -> bool,
     mut lookup: impl FnMut(&str, &str) -> Result<Option<inventory::Package>, String>,
     mut runner: impl FnMut(&Plan) -> Result<ReadResult, String>,
 ) -> Result<Vec<Outcome>, String> {
-    let plans = Catalog::bundled()?.plan(names, operation, &crate::download_directory())?;
+    let plans = Catalog::bundled()?.plan_with_agreements(names, operation, &crate::download_directory(), accept_source)?;
     if !confirm(&plans) {
         return Ok(Vec::new());
     }
@@ -251,6 +289,30 @@ mod tests {
             |_, _| Ok(Some(package("1"))), |_| panic!()).unwrap();
         assert_eq!(r.len(), 1);
         assert!(r[0].verified);
+    }
+
+    #[test]
+    fn source_agreement_failure_is_reported_and_retry_accepts_the_flag() {
+        assert!(source_agreement_required("The source requires the current machine's default source agreements to be accepted. Use `--accept-source-agreements`."));
+        assert!(source_agreement_required("Kaynak anlaşmaları kabul edilmedi."));
+        assert!(!source_agreement_required("Successfully installed"));
+
+        let agreement_message = "The source requires the current machine's default source agreements to be accepted. Use `--accept-source-agreements`.";
+        let r = queue_with_acceptance(&["7-Zip".into()], Install, false, |_| true, |_| true,
+            |_, _| Ok(None), |_| Ok(ReadResult {
+                success: false, code: Some(1), stdout: String::new(), stderr: agreement_message.into(),
+            })).unwrap();
+        assert!(!r[0].verified);
+        assert_eq!(r[0].agreement.as_deref(), Some("source"));
+
+        let mut checks = [None, Some(package("1"))].into_iter();
+        let r = queue_with_acceptance(&["7-Zip".into()], Install, true, |_| true, |_| true,
+            |_, _| Ok(checks.next().unwrap()), |p| {
+                assert!(p.args.contains(&"--accept-source-agreements".into()));
+                Ok(fake(true))
+            }).unwrap();
+        assert!(r[0].verified);
+        assert_eq!(r[0].agreement, None);
     }
 }
 

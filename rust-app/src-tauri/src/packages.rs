@@ -1,5 +1,5 @@
 use std::sync::atomic::{AtomicU8, Ordering::SeqCst};
-use wingethub_core::{execution::{execute, Outcome}, Operation};
+use wingethub_core::{execution::{execute_with_acceptance, Outcome}, Operation};
 
 const IDLE: u8 = 0;
 const ACTIVE: u8 = 1;
@@ -20,13 +20,14 @@ pub fn stop_packages() {
 pub async fn execute_packages(
     names: Vec<String>,
     operation: Operation,
+    accept_source: bool,
     progress: tauri::ipc::Channel<usize>,
     output: tauri::ipc::Channel<String>,
 ) -> Result<Vec<Outcome>, String> {
     let guard = acquire()?;
     tauri::async_runtime::spawn_blocking(move || {
         let _guard = guard;
-        execute(&names, operation, |_| true,
+        execute_with_acceptance(&names, operation, accept_source, |_| true,
             |index| STATE.load(SeqCst) == ACTIVE && progress.send(index).is_ok(),
             |chunk| { let _ = output.send(chunk); })
     }).await.map_err(|e| e.to_string())?
