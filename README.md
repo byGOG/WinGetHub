@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.10 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.11 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
