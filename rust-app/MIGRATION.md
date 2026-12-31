@@ -94,3 +94,7 @@ Güncelleme Merkezi, eski sürümdeki özel `update-center-icon.png` logosunu ke
 ## WinGetHub 0.6.9
 
 App Installer (Microsoft.AppInstaller) resmî simgesiyle kataloğa eklendi. Böylece Güncelleme Merkezi'nde katalog içi paket olarak seçilebiliyor ve WinGet ile `winget upgrade --id Microsoft.AppInstaller --exact --source winget` planıyla güncellenebiliyor. Katalog dışı diğer paketler salt okunur kalmaya devam ediyor.
+
+## WinGetHub 0.6.10
+
+Sol menüdeki 21 kategoriye ve Tüm uygulamalar kaydına özgün SVG simgeler eklendi. Her kategori kendi renkli simge kutucuğunu kullanıyor; simgeler tema ve yoğunluk ayarlarına uyum sağlıyor.
