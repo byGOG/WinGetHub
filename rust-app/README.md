@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.13
+# WinGetHub 0.6.14
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
@@ -36,6 +36,8 @@ npm run build
 ```
 
 Testler gerçek katalog ve saf argüman üretimini kontrol eder. WinGet veya paket işlemi başlatmaz. Windows CI yalnızca derler; EXE'yi çalıştırmaz. Özellik envanteri ve sonraki aşamalar: [MIGRATION.md](MIGRATION.md).
+
+Sürüm yalnızca `package.json` içinde tutulur. `npm run version:sync` türetilmiş dosyaları ve `src/generated/version.ts` dosyasını günceller; `npm run version:check` eşitliği doğrular; `npm run version:bump patch|minor|major` sürümü artırır. `v*` etiketi push edildiğinde `Release` iş akışı Windows derlemesini, ZIP arşivini, SHA-256 özetlerini ve GitHub Release'i otomatik oluşturur.
 
 Sol panelde yalnızca kategoriler kaydırılır; sistem araçları altta sabit kalır. WinGet paneli açıldığında yalnızca sürüm kontrol edilir. Komut bulunamazsa veya sürüm doğrulanamazsa yardım adımları gösterilir.
 

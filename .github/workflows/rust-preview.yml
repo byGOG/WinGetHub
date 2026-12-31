@@ -29,6 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      - run: npm run version:check
       - run: npm run build
       - run: python3 tests/ui-smoke.py
   windows:
@@ -43,6 +44,7 @@ jobs:
           node-version: '22'
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
+      - run: npm run version:check
       - run: npm test
       - run: npm run build
       - run: npm run tauri -- build --no-bundle -- --locked
