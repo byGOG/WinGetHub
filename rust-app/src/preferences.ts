@@ -6,10 +6,14 @@ export const options = {
  text: {normal:"Normal", large:"Büyük"},
  motion: {auto:"Sistemi izle", off:"Kapalı"},
  terminal: {classic:"Gece", black:"Siyah", forest:"Orman"},
- start: {all:"Tüm uygulamalar", updates:"Güncelleme Merkezi"}
+ start: {all:"Tüm uygulamalar", updates:"Güncelleme Merkezi"},
+ startup: {auto:"Otomatik tara", cache:"Yalnızca önbellek"},
+ external: {show:"Göster", hide:"Gizle"},
+ glow: {on:"Açık", off:"Kapalı"},
+ tools: {colorful:"Renkli", sade:"Sade"}
 } as const;
 export type Preferences = {[K in keyof typeof options]:keyof typeof options[K]};
-export const defaults:Preferences = {theme:"night",accent:"sky",density:"normal",icons:"normal",text:"normal",motion:"auto",terminal:"classic",start:"all"};
+export const defaults:Preferences = {theme:"night",accent:"sky",density:"normal",icons:"normal",text:"normal",motion:"auto",terminal:"classic",start:"all",startup:"auto",external:"show",glow:"on",tools:"colorful"};
 export const preferenceKey="wingethub.appearance.v1";
 
 export function parsePreferences(raw:string|null):Preferences {

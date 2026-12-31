@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.11 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.12 önizleme**
 
 [Windows derlemeleri](https://github.com/byGOG/WinGetHub/actions/workflows/rust-preview.yml?query=branch%3Amain+event%3Apush+is%3Asuccess) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -19,7 +19,7 @@ Bu önizleme için WebView2 gerekir. Paket işlemleri için WinGet kullanılır.
 
 ## Kişiselleştirme
 
-**Ayarlar** bölümünü sol menüden veya **Ctrl + ,** ile aç. Beş tema ve altı vurgu renginden birini seç. Kart sıklığını, uygulama simgelerini, kart yazılarını, animasyonları ve terminal temasını değiştirebilirsin. Görünüm hemen uygulanır. Açılış sayfası tercihi bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar.
+**Ayarlar** bölümünü sol menüden veya **Ctrl + ,** ile aç. Beş tema ve altı vurgu renginden birini seç. Kart sıklığını, uygulama simgelerini, kart yazılarını, animasyonları ve terminal temasını değiştirebilirsin. Ayrıca arka plan ışımasını, araç kartlarının renkli veya sade görünümünü, açılışta otomatik taramayı ve katalog dışı güncellemelerin gösterimini yönetebilirsin. Hızlı işlemler bölümünden önbellek klasörünü açabilir, tarama önbelleğini temizleyebilir veya gizlenen güncellemeleri sıfırlayabilirsin. Görünüm hemen uygulanır. Açılış tercihleri bir sonraki başlatmada geçerli olur. **Varsayılana dön** yalnızca bu paneldeki ayarları sıfırlar.
 
 ## İlk kullanım
 

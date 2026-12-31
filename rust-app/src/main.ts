@@ -149,7 +149,9 @@ function visibilityButton(p:Package,name:string){
 }
 function updateCounts(){
  let confirmed=0,review=0,concealed=0;
+ const known=prefs.external==="hide"?new Set(catalog?.Applications.map(a=>a.Id?.toLowerCase())):null;
  for(const p of inventory?.packages??[]){
+  if(known&&!known.has(p.id.toLowerCase()))continue;
   if(hidden(p))concealed++;
   else if(updateKind(p)==="update")confirmed++;
   else if(updateKind(p)==="review")review++;
@@ -166,7 +168,7 @@ const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const br
 const brandText=el("div");brandText.append(el("strong","WinGetHub"),el("p","Uygulama merkezi","muted"));brand.append(brandImg,brandText);
 const nav=el("nav");nav.setAttribute("aria-label","Kategoriler");
 const sideTools=el("div","","side-tools");
-sidebar.append(brand,el("p","KATEGORİLER","side-label"),nav,sideTools);
+ sidebar.append(brand,el("p","KATEGORİLER","side-label"),nav,el("p","ARAÇLAR","side-label tools-label"),sideTools);
 const workspace=el("main","","workspace");shell.append(sidebar,workspace);
 const top=el("header","","top");const heading=el("h1","Paket merkezi");const search=el("input");search.type="search";search.placeholder="Uygulama veya paket kimliği ara…";search.setAttribute("aria-label","Uygulama ara");
 const topLine=el("div","","top-line");const searchBox=el("label","","search-box");searchBox.append(glyph("search"),search,el("kbd","Ctrl F"));
@@ -261,14 +263,18 @@ async function runScript(a:Entry,elevated=false){
 async function openSite(a:Entry){try{await invoke("open_website",{name:a.Name});}catch(e){showError(e);}}
 async function launch(a:Entry){try{await invoke("launch_application",{name:a.Name});}catch(e){showError(e);}}
 function showSettings(){
- openPopup("Ayarlar",appearancePanel(()=>popup.close()));
+ openPopup("Ayarlar",appearancePanel(()=>popup.close(),{
+  openCache:()=>void openTool("cache"),
+  clearCache:()=>clearScanCache(),
+  clearHidden:()=>{hiddenUpdates.clear();try{localStorage.removeItem(hiddenKey);}catch{}render();}
+ }));
 }
 function showAbout(){
  const hero=panelHero("","WinGetHub","byGOG · Uygulama merkezi");
  const mark=hero.querySelector(".panel-mark")!;
  const img=el("img");img.src=brandImg.src;img.alt="";mark.append(img);
  systemPopup("Hakkında",hero,
-  metrics(metric("Uygulama sürümü","0.6.11","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
+  metrics(metric("Uygulama sürümü","0.6.12","Rust önizleme"),metric("Katalog",catalog?catalog.Applications.length+" uygulama":"—",catalog?catalog.Categories.length+" kategori":undefined)),
   statusList(statusLine("Altyapı","Rust · Tauri · TypeScript","Masaüstü"),statusLine("WinGet",currentVersion||"Sürüm bilgisi yok",healthLabels[availability],availability==="ready"?"green":"neutral")),
   diagnostics("Kurulum, kaldırma ve güncelleme işlem planı onaylandıktan sonra başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
@@ -283,10 +289,10 @@ function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
 function renderTools(){
  sideTools.replaceChildren(
  sideButton("Güncelleme Merkezi",inventory?updateText():"Tarama bekleniyor","↻",()=>{updatesView=true;search.value="";updateFilter="all";renderNav();render();grid.scrollTop=0;},"gold"),
- sideButton("Microsoft Defender","Windows Güvenliği'ni aç","◈",()=>openTool("defender")),
- sideButton("UAC Ayarları","Windows ayarlarını aç","◉",()=>openTool("uac")),
- sideButton("Ayarlar","Görünüm ve kişiselleştirme","",showSettings),
- sideButton("Hakkında","WinGetHub · byGOG","ⓘ",showAbout),
+ sideButton("Microsoft Defender","Windows Güvenliği'ni aç","◈",()=>openTool("defender"),"tool-defender"),
+ sideButton("UAC Ayarları","Windows ayarlarını aç","◉",()=>openTool("uac"),"tool-uac"),
+ sideButton("Ayarlar","Görünüm ve kişiselleştirme","",showSettings,"tool-settings"),
+ sideButton("Hakkında","WinGetHub · byGOG","ⓘ",showAbout,"tool-about"),
  wingetButton());
 }
 type Availability="checking"|"ready"|"missing"|"unknown";
@@ -560,7 +566,7 @@ function render(){
   const tick=el("span","","selection-tick");tick.append(glyph("check"));mark.append(tick);
   card.append(mark,content,row);grid.append(card);
  }
- if(updatesView&&inventory){
+ if(updatesView&&inventory&&prefs.external==="show"){
    const known=new Set(catalog.Applications.map(a=>a.Id?.toLowerCase()));
    for(const p of inventory.packages.filter(p=>matchesUpdate(p)&&!known.has(p.id.toLowerCase())&&(searchMatch(search.value,p.name,p.id)))){
     renderedRows++;
@@ -876,4 +882,4 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[]){
 }
 search.oninput=()=>{filter="all";render();grid.scrollTop=0;};
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key===","&&!popup.open&&!drawer.open){e.preventDefault();showSettings();}else if(e.key==="F5"){e.preventDefault();void scan();}else if(e.key==="F1"){e.preventDefault();showHelp();}else if(e.ctrlKey&&e.key.toLowerCase()==="f"){e.preventDefault();search.focus();}});
-invoke<Catalog>("catalog").then(data=>{catalog=data;category="";renderNav();if(!restoreInventory(data)){render();void scan(false);}}).catch(showError);
+invoke<Catalog>("catalog").then(data=>{catalog=data;category="";renderNav();if(!restoreInventory(data)){render();if(prefs.startup==="auto")void scan(false);}}).catch(showError);

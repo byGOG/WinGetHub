@@ -112,10 +112,18 @@ try {
  assert(!find(".state.unknown")&&find(".scan-note").textContent.includes("Katalog tarandı"),"Unnecessary warning after recovery");
  const beforeAction=checks;
  const savedTime=JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time;
+ const toolDock=find(".side-tools");
+ const toolButtons=[...toolDock.querySelectorAll(".side-action:not(.winget-card)")];
+ assert(find(".tools-label")?.textContent==="ARAÇLAR","Missing tools heading");
+ assert(toolButtons.length===5&&toolButtons.every(b=>b.querySelector(".side-icon svg, .side-icon img")),"Missing colored tool icons");
+ assert(find(".side-tools .tool-defender")&&find(".side-tools .tool-uac")&&find(".side-tools .tool-settings")&&find(".side-tools .tool-about"),"Missing tool color themes");
  const openPrefs=()=>find('button[aria-label="Ayarlar"]').click();
  openPrefs();
  const prefArea=find(".preferences");
  assert(prefArea&&prefArea.scrollWidth<=prefArea.clientWidth+1,"Settings overflow");
+ assert(document.querySelectorAll(".pref-section").length===4&&find(".pref-section-icon svg"),"Modern settings sections");
+ for(const name of ["startup","external","glow","tools"])assert(find('.preferences select[name="'+name+'"]'),"Missing setting "+name);
+ assert(find('button[aria-label="Önbellek klasörünü aç"]')&&find('button[aria-label="Tarama önbelleğini temizle"]')&&find('button[aria-label="Gizlenen güncellemeleri sıfırla"]'),"Missing quick settings actions");
  const prefKey="wingethub.appearance.v1";
  const prefRoot=document.documentElement;
  for(const mode of ["graphite","black","night","system","light"]){
@@ -162,6 +170,11 @@ try {
  openPrefs();
  find('.pref-accent [data-value="iris"]').click();
  find('.pref-density [data-value="compact"]').click();
+ const setPref=(name,value)=>{const menu=find('.preferences select[name="'+name+'"]');menu.value=value;menu.dispatchEvent(new Event("change"));};
+ for(const [name,value] of [["startup","cache"],["external","hide"],["glow","off"],["tools","sade"]]){
+  setPref(name,value);
+  assert(prefRoot.dataset[name]===value,"Missing "+name+" preference");
+ }
  const iconSize=find('.preferences select[name=icons]');
  iconSize.value="large";iconSize.dispatchEvent(new Event("change"));
  assert(find(".app-card .app-icon").offsetWidth===48,"Icon resize");
@@ -169,14 +182,15 @@ try {
  backdrop(find("dialog[open]"));
  openPrefs();
  assert(find('.pref-density [data-value="compact"]').getAttribute("aria-pressed")==="true","Density not retained");
+ for(const [name,value] of [["startup","cache"],["external","hide"],["glow","off"],["tools","sade"]])assert(find('.preferences select[name="'+name+'"]').value===value,"Preference not retained: "+name);
  find(".preferences footer button").click();
  assert(prefRoot.dataset.palette==="night"&&prefRoot.dataset.icons==="normal","Preference reset");
+ assert(prefRoot.dataset.glow==="on"&&prefRoot.dataset.tools==="colorful"&&prefRoot.dataset.external==="show"&&prefRoot.dataset.startup==="auto","New preference reset");
  assert(JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time===savedTime,"Preference reset lost cache");
  find(".preferences .primary").click();
- const tools=find(".side-tools");
- const y=tools.getBoundingClientRect().top;
+ const y=toolDock.getBoundingClientRect().top;
  find("nav").scrollTop=500;
- assert(tools.getBoundingClientRect().top===y&&tools.getBoundingClientRect().bottom<=innerHeight,"Sidebar overflow");
+ assert(toolDock.getBoundingClientRect().top===y&&toolDock.getBoundingClientRect().bottom<=innerHeight,"Sidebar overflow");
  assert(find(".cards").clientHeight>80,"List collapsed");
  find('nav button[aria-label="Betikler & Otomasyon"]').click();
  assert(document.querySelectorAll(".cards .script-launch").length===10&&!document.querySelector(".script-inspect")&&!find(".cards input"),"Script buttons");
