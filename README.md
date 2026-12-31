@@ -13,13 +13,7 @@
 
 ### PowerShell ile tek komut
 
-PowerShell'i aç ve aşağıdaki satırı çalıştır. WinGetHub son sürümü indirilir ve hemen açılır:
-
-```powershell
-$p = "$env:TEMP\WinGetHub.exe"; Invoke-WebRequest "https://github.com/byGOG/WinGetHub/releases/latest/download/WinGetHub.exe" -OutFile $p; Start-Process $p
-```
-
-`curl.exe` ile daha hızlı indirmek istersen:
+PowerShell'i aç ve aşağıdaki satırı çalıştır. WinGetHub son sürümü `curl.exe` ile indirilir ve hemen açılır:
 
 ```powershell
 $p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGetHub/releases/latest/download/WinGetHub.exe" -o $p; Start-Process $p
