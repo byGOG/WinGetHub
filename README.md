@@ -3,7 +3,7 @@
   <h1>WinGetHub</h1>
   <p>Windows uygulamalarını bul, toplu kur ve güncel tut.</p>
 
-**Windows 10 / 11 · x64 · Türkçe · 0.6.16 önizleme**
+**Windows 10 / 11 · x64 · Türkçe · 0.6.17 önizleme**
 
 [Son sürümü indir](https://github.com/byGOG/WinGetHub/releases/latest) · [Sürüm notları](https://github.com/byGOG/WinGetHub/releases) · [Kaynak kodu](rust-app) · [Uygulama öner](https://github.com/byGOG/WinGetHub/issues/new?template=uygulama-onerisi.yml)
 
@@ -38,6 +38,7 @@ $p = "$env:TEMP\WinGetHub.exe"; curl.exe -L -sS "https://github.com/byGOG/WinGet
 - **Güncelle** — Güncelleme Merkezi'nde kurulu ve sunulan sürümleri incele. İstemediğin sürümleri gizle, sonra yeniden göster. Kurulu sürümü bilinmeyen paketler ayrı gösterilir.
 - **App Installer desteği** — App Installer artık katalog içi bir paket; güncellemesi Güncelleme Merkezi'nden seçilip uygulanabilir.
 - **Takip et** — WinGet komutunu, canlı çıktıyı, ilerlemeyi ve çıkış kodunu işlem penceresinde izle. Seri kuyruğu durdurabilirsin.
+- **Geçmiş** — Son 20 paket işlemi zamanı, sonucu ve loguyla bu cihazda saklanır. Başarısız işlemler **Tekrar dene** ile yeniden çalıştırılabilir; loglar panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` klasörüne kaydedilebilir.
 - **Güncel kal** — Açılışta GitHub Releases'te en son sürüm denetlenir; daha yeni bir sürüm varsa başlık altında bildirim çıkar ve **İndir** düğmesi sürüm sayfasını açar.
 - **PowerShell betikleri** — **Betikler & Otomasyon** bölümünde **Çalıştır**, katalogdaki komutu (ör. `irm https://get.activated.win | iex`) ayrı bir Windows PowerShell penceresinde doğrudan başlatır. Yönetici olarak çalıştırma uygulama ayrıntısından yapılır.
 - **Kişiselleştirme** — Beş tema, altı vurgu rengi, kart sıklığı, simge ve yazı boyutu, animasyon, terminal teması, açılış sayfası, arka plan ışıması ve renkli/sade araç kartları. Ayarlar bu cihazda saklanır.

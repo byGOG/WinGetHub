@@ -14,7 +14,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 | PowerShell betikleri | Katalogdaki sabit komutlar, doğrudan çalıştırma, ayrıntı panelinden yönetici olarak çalıştırma, UTF-8 BOM dosya desteği, ek onay penceresi yok | Canlı Windows doğrulaması |
 | Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler | Yüksek DPI ve erişilebilirlik |
 | Dağıtım | GitHub Releases, tek komut curl.exe indirme, güncel README, core/ui/windows CI ve etiketle otomatik release | İmzalı sürüm ve geri dönüş planı |
-| Kalıcı hata geçmişi | Henüz yok | Failure Center, retry ve güvenli log |
+| Kalıcı hata geçmişi | Son 20 paket işlemi zaman, sonuç, kaynak anlaşması durumu ve logla bu cihazda saklanır. Başarısız işlemler tekrar denenebilir; log panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` altına dosya olarak kaydedilebilir | Log dışa aktarma için tarih/saat seçimi ve filtreler |
 
 ## Güvenlik ve yayın kapıları
 
@@ -31,6 +31,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.17** — Kalıcı işlem geçmişi ve hata merkezi eklendi. Son 20 paket işlemi zaman, sonuç ve logla saklanıyor; başarısız işlemler tekrar denenebiliyor, loglar panoya kopyalanabiliyor veya dosyaya kaydedilebiliyor.
 - **0.6.16** — WinGet kaynak anlaşmaları açık onayla kabul ediliyor. Anlaşma gerektiren bir işlem başarısız olursa kuyruk penceresinde **Anlaşmaları kabul et ve yeniden dene** aksiyonu çıkar ve işlem `--accept-source-agreements` ile yeniden denenir.
 - **0.6.15** — Açılışta GitHub Releases'te en son sürüm denetlenir; yeni sürüm varsa başlık altında sürüm bildirimi ve indirme düğmesi görünür. Ayarlar'daki hızlı işlemlere **Güncellemeyi denetle** eklendi.
 - **0.6.14** — Sürüm yalnızca `package.json` içinde tutuluyor; türetilmiş dosyalar senkronize ediliyor. `v*` etiketi Release iş akışını tetikleyip EXE, ZIP, SHA-256 ve GitHub sürümünü otomatik yayınlıyor.

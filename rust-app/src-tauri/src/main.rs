@@ -40,6 +40,25 @@ fn open_releases_page(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn export_history_log(text: String) -> Result<String, String> {
+    if text.len() > 256 * 1024 {
+        return Err("Log 256 KB sınırını aşıyor.".into());
+    }
+    let base = std::env::var_os("LOCALAPPDATA")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(std::env::temp_dir);
+    let dir = base.join("WinGetHub").join("logs");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Log klasörü oluşturulamadı: {e}"))?;
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let path = dir.join(format!("wingethub-log-{stamp}.txt"));
+    std::fs::write(&path, text).map_err(|e| format!("Log yazılamadı: {e}"))?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
 async fn scan_system() -> Result<Inventory, String> {
     tauri::async_runtime::spawn_blocking(inventory::scan)
         .await
@@ -100,6 +119,7 @@ fn main() {
             read_winget,
             open_website,
             open_releases_page,
+            export_history_log,
             scan_system,
             check_package,
             package_details,

@@ -22,6 +22,7 @@ window.__TAURI_INTERNALS__={transformCallback:()=>1,invoke:async (command,args)=
  }
  if(command==="open_system_tool"&&args.target==="activation"){activationOpened=true;return;}
  if(command==="open_releases_page"){releaseOpened=true;return;}
+ if(command==="export_history_log"){if(typeof args.text!=="string"||!args.text.includes("WinGetHub işlem geçmişi")||!args.text.includes("--- Log ---"))throw Error("Invalid log export");return "C:\\Temp\\wingethub-log.txt";}
  if(command==="run_catalog_script"){
   if(!args.name||typeof args.elevated!=="boolean"||Object.keys(args).length!==2)throw Error("Invalid direct script request");
   directRuns.push({name:args.name,elevated:args.elevated});return true;
@@ -130,8 +131,8 @@ try {
  const toolDock=find(".side-tools");
  const toolButtons=[...toolDock.querySelectorAll(".side-action:not(.winget-card)")];
  assert(find(".tools-label")?.textContent==="ARAÇLAR","Missing tools heading");
- assert(toolButtons.length===5&&toolButtons.every(b=>b.querySelector(".side-icon svg, .side-icon img")),"Missing colored tool icons");
- assert(find(".side-tools .tool-defender")&&find(".side-tools .tool-uac")&&find(".side-tools .tool-settings")&&find(".side-tools .tool-about"),"Missing tool color themes");
+ assert(toolButtons.length===6&&toolButtons.every(b=>b.querySelector(".side-icon svg, .side-icon img")),"Missing colored tool icons");
+ assert(find(".side-tools .tool-defender")&&find(".side-tools .tool-uac")&&find(".side-tools .tool-settings")&&find(".side-tools .tool-history")&&find(".side-tools .tool-about"),"Missing tool color themes");
  const openPrefs=()=>find('button[aria-label="Ayarlar"]').click();
  openPrefs();
  const prefArea=find(".preferences");
@@ -440,6 +441,21 @@ try {
  retry.click();
  for(let n=0;n<100&&acceptedRuns===beforeAccepted;n++)await new Promise(resolve=>setTimeout(resolve,25));
  assert(acceptedRuns===beforeAccepted+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"Agreement retry failed");
+ backdrop(find("dialog[open]"));
+ find('button[aria-label="Geçmiş"]').click();
+ assert(find(".history-item")&&find(".history-item.failed"),"History entries missing");
+ assert(document.querySelectorAll(".history-actions .history-copy").length===document.querySelectorAll(".history-item").length,"History log copy actions missing");
+ assert(document.querySelectorAll(".history-actions .history-save").length===document.querySelectorAll(".history-item").length,"History log save actions missing");
+ const historyRetry=find(".history-item.failed .history-retry");
+ assert(historyRetry&&historyRetry.textContent.includes("Anlaşmaları kabul et"),"History source agreement retry missing");
+ find(".history-item.failed .history-save").click();
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert(find(".history-status").textContent.includes("wingethub-log.txt"),"History log export failed");
+ const beforeHistoryRetry=acceptedRuns;
+ historyRetry.click();
+ for(let n=0;n<100&&acceptedRuns===beforeHistoryRetry;n++)await new Promise(resolve=>setTimeout(resolve,25));
+ for(let n=0;n<100&&(!find("dialog[open]")||!find("dialog[open]").innerText.includes("Örnek sonuç"));n++)await new Promise(resolve=>setTimeout(resolve,25));
+ assert(acceptedRuns===beforeHistoryRetry+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"History retry failed");
  backdrop(find("dialog[open]"));
  document.body.dataset.result="pass";
 }catch(e){document.body.dataset.failure=String(e);}
