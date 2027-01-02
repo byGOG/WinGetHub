@@ -4159,12 +4159,12 @@ version = "0.6.21"
 dependencies = [
  "serde",
  "sha2",
- "tempfile",
- "windows-sys 0.61.2",
- "wingethub-core",
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
+ "tempfile",
+ "windows-sys 0.101.0",
+ "wingethub-core",
 ]
 
 [[package]]
