@@ -1,5 +1,7 @@
 use std::path::Path;
-use wingethub_core::{read_args, safe_url, valid_id, Catalog, ExternalPackage, Operation, ReadOperation};
+use wingethub_core::{
+    read_args, safe_url, valid_id, Catalog, ExternalPackage, Operation, ReadOperation,
+};
 
 #[test]
 fn real_catalog_is_compatible() {
@@ -36,7 +38,9 @@ fn exact_and_store_source_and_dependency() {
             "Google.Chrome",
             "--exact",
             "--source",
-            "winget", "--no-upgrade", "--disable-interactivity"
+            "winget",
+            "--no-upgrade",
+            "--disable-interactivity"
         ]
     );
     assert_eq!(
@@ -47,7 +51,9 @@ fn exact_and_store_source_and_dependency() {
             "9NKSQGP7F2NH",
             "--exact",
             "--source",
-            "msstore", "--no-upgrade", "--disable-interactivity"
+            "msstore",
+            "--no-upgrade",
+            "--disable-interactivity"
         ]
     );
     assert_eq!(result[3].args[2], "PeterPawlowski.foobar2000.EncoderPack");
@@ -60,12 +66,31 @@ fn operation_arguments_are_separate() {
     let names = ["7-Zip".into()];
     let download = c.plan(&names, Operation::Download, dir).unwrap();
     let args = &download[0].args;
-    assert_eq!(&args[..7], ["download", "--id", "7zip.7zip", "--exact", "--source", "winget", "--download-directory"]);
+    assert_eq!(
+        &args[..7],
+        [
+            "download",
+            "--id",
+            "7zip.7zip",
+            "--exact",
+            "--source",
+            "winget",
+            "--download-directory"
+        ]
+    );
     assert_eq!(Path::new(&args[7]), dir.join("7zip.7zip"));
     assert_eq!(args[8], "--disable-interactivity");
     assert_eq!(
         c.plan(&names, Operation::Uninstall, dir).unwrap()[0].args,
-        ["uninstall", "--id", "7zip.7zip", "--exact", "--source", "winget", "--disable-interactivity"]
+        [
+            "uninstall",
+            "--id",
+            "7zip.7zip",
+            "--exact",
+            "--source",
+            "winget",
+            "--disable-interactivity"
+        ]
     );
     assert!(!c.plan(&names, Operation::Upgrade, dir).unwrap()[0]
         .args
@@ -75,16 +100,31 @@ fn operation_arguments_are_separate() {
 #[test]
 fn app_installer_can_be_upgraded_from_the_catalog() {
     let c = Catalog::bundled().unwrap();
-    assert!(c.applications.iter().any(|a| a.name == "App Installer" && a.id.as_deref() == Some("Microsoft.AppInstaller")));
+    assert!(c
+        .applications
+        .iter()
+        .any(|a| a.name == "App Installer" && a.id.as_deref() == Some("Microsoft.AppInstaller")));
     let plans = c
-        .plan(&["App Installer".into()], Operation::Upgrade, Path::new("cache"))
+        .plan(
+            &["App Installer".into()],
+            Operation::Upgrade,
+            Path::new("cache"),
+        )
         .unwrap();
     assert_eq!(plans.len(), 1);
     assert_eq!(plans[0].id, "Microsoft.AppInstaller");
     assert_eq!(plans[0].source, "winget");
     assert_eq!(
         plans[0].args,
-        ["upgrade", "--id", "Microsoft.AppInstaller", "--exact", "--source", "winget", "--disable-interactivity"]
+        [
+            "upgrade",
+            "--id",
+            "Microsoft.AppInstaller",
+            "--exact",
+            "--source",
+            "winget",
+            "--disable-interactivity"
+        ]
     );
 }
 
@@ -92,12 +132,25 @@ fn app_installer_can_be_upgraded_from_the_catalog() {
 fn source_agreement_flag_is_opt_in() {
     let c = Catalog::bundled().unwrap();
     let dir = Path::new("cache");
-    for operation in [Operation::Install, Operation::Upgrade, Operation::Uninstall, Operation::Download] {
+    for operation in [
+        Operation::Install,
+        Operation::Upgrade,
+        Operation::Uninstall,
+        Operation::Download,
+    ] {
         let default = c.plan(&["7-Zip".into()], operation, dir).unwrap();
-        assert!(!default[0].args.contains(&"--accept-source-agreements".into()));
-        let accepted = c.plan_with_agreements(&["7-Zip".into()], operation, dir, true).unwrap();
-        assert!(accepted[0].args.contains(&"--accept-source-agreements".into()));
-        assert!(!accepted[0].args.contains(&"--accept-package-agreements".into()));
+        assert!(!default[0]
+            .args
+            .contains(&"--accept-source-agreements".into()));
+        let accepted = c
+            .plan_with_agreements(&["7-Zip".into()], operation, dir, true)
+            .unwrap();
+        assert!(accepted[0]
+            .args
+            .contains(&"--accept-source-agreements".into()));
+        assert!(!accepted[0]
+            .args
+            .contains(&"--accept-package-agreements".into()));
     }
 }
 
@@ -111,31 +164,83 @@ fn catalog_external_upgrades_use_validated_id_and_source() {
         source: "winget".into(),
     };
     let plans = c
-        .plan_requests(&[], std::slice::from_ref(&external), Operation::Upgrade, dir, false)
+        .plan_requests(
+            &[],
+            std::slice::from_ref(&external),
+            Operation::Upgrade,
+            dir,
+            false,
+        )
         .unwrap();
     assert_eq!(plans.len(), 1);
     assert_eq!(plans[0].name, "Taşınabilir Araç");
     assert_eq!(
         plans[0].args,
-        ["upgrade", "--id", "Vendor.ExternalTool", "--exact", "--source", "winget", "--disable-interactivity"]
+        [
+            "upgrade",
+            "--id",
+            "Vendor.ExternalTool",
+            "--exact",
+            "--source",
+            "winget",
+            "--disable-interactivity"
+        ]
     );
     assert!(c
-        .plan_requests(&["7-Zip".into()], std::slice::from_ref(&external), Operation::Upgrade, dir, false)
+        .plan_requests(
+            &["7-Zip".into()],
+            std::slice::from_ref(&external),
+            Operation::Upgrade,
+            dir,
+            false
+        )
         .unwrap()
         .iter()
         .any(|plan| plan.id == "7zip.7zip"));
     let accepted = c
-        .plan_requests(&[], std::slice::from_ref(&external), Operation::Upgrade, dir, true)
+        .plan_requests(
+            &[],
+            std::slice::from_ref(&external),
+            Operation::Upgrade,
+            dir,
+            true,
+        )
         .unwrap();
-    assert!(accepted[0].args.contains(&"--accept-source-agreements".into()));
+    assert!(accepted[0]
+        .args
+        .contains(&"--accept-source-agreements".into()));
     assert!(c
-        .plan_requests(&[], &[ExternalPackage { source: "evil".into(), ..external.clone() }], Operation::Upgrade, dir, false)
+        .plan_requests(
+            &[],
+            &[ExternalPackage {
+                source: "evil".into(),
+                ..external.clone()
+            }],
+            Operation::Upgrade,
+            dir,
+            false
+        )
         .is_err());
     assert!(c
-        .plan_requests(&[], &[ExternalPackage { id: "--override".into(), ..external.clone() }], Operation::Upgrade, dir, false)
+        .plan_requests(
+            &[],
+            &[ExternalPackage {
+                id: "--override".into(),
+                ..external.clone()
+            }],
+            Operation::Upgrade,
+            dir,
+            false
+        )
         .is_err());
     assert!(c
-        .plan_requests(&[], std::slice::from_ref(&external), Operation::Install, dir, false)
+        .plan_requests(
+            &[],
+            std::slice::from_ref(&external),
+            Operation::Install,
+            dir,
+            false
+        )
         .is_err());
     assert!(c
         .plan_requests(&[], &[], Operation::Upgrade, dir, false)

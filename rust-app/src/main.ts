@@ -481,7 +481,7 @@ function showAbout(){
   diagnostics("Kurulum, kaldırma ve güncelleme işlem planı onaylandıktan sonra başlar."),
   panelActions(button("Kapat","Hakkında penceresini kapat",()=>popup.close(),"primary")));
 }
-function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
+function sideButton(label:string,detail:string,_icon:string,fn:()=>void,cls=""){
  const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Microsoft Defender":"shield","UAC Ayarları":"settings","Ayarlar":"settings","Geçmiş":"history","Hakkında":"info","WinGet":"terminal"};
  const mark=el("span","","side-icon");
  if(label==="Güncelleme Merkezi"){mark.classList.add("update-logo");const logo=el("img");logo.src=updateCenterLogo;logo.alt="";mark.append(logo);}else mark.append(glyph(types[label]??"info"));b.append(mark,text,el("span","›","muted"));

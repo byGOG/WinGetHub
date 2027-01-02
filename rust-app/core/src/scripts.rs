@@ -17,9 +17,11 @@ const SOURCES: &[(&str, &str)] = &[
 
 pub fn source(name: &str) -> Result<&'static str, String> {
     let catalog = Catalog::bundled()?;
-    if catalog.applications.iter().any(|app| {
-        app.name == name && app.action.as_deref() == Some("PowerShell")
-    }) {
+    if catalog
+        .applications
+        .iter()
+        .any(|app| app.name == name && app.action.as_deref() == Some("PowerShell"))
+    {
         if let Some((_, url)) = SOURCES.iter().find(|(label, _)| *label == name) {
             return Ok(url);
         }
@@ -30,7 +32,9 @@ pub fn source(name: &str) -> Result<&'static str, String> {
 pub fn command(name: &str) -> Result<String, String> {
     source(name)?;
     let catalog = Catalog::bundled()?;
-    catalog.applications.into_iter()
+    catalog
+        .applications
+        .into_iter()
         .find(|app| app.name == name && app.action.as_deref() == Some("PowerShell"))
         .and_then(|app| app.command)
         .filter(|command| !command.trim().is_empty() && !command.chars().any(char::is_control))
@@ -42,8 +46,11 @@ const UTF8_BOM: [u8; 3] = [0xEF, 0xBB, 0xBF];
 
 pub fn review(bytes: &[u8], destination: &str) -> Result<(), String> {
     let url = Url::parse(destination).map_err(|_| "Geçersiz indirme adresi.")?;
-    if url.scheme() != "https" || url.host_str().is_none() || !url.username().is_empty()
-        || url.password().is_some() || destination.chars().any(char::is_control)
+    if url.scheme() != "https"
+        || url.host_str().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || destination.chars().any(char::is_control)
     {
         return Err("Güvenli bir HTTPS kaynağı gerekli.".into());
     }
@@ -52,8 +59,12 @@ pub fn review(bytes: &[u8], destination: &str) -> Result<(), String> {
     }
     let text = std::str::from_utf8(bytes).map_err(|_| "UTF-8 betik bekleniyor.")?;
     let body = text.trim_start_matches('\u{feff}').trim();
-    if body.is_empty() || body.starts_with('<') || text.contains('\0')
-        || text.contains(['\u{202a}', '\u{202b}', '\u{202d}', '\u{202e}', '\u{2066}', '\u{2067}', '\u{2068}'])
+    if body.is_empty()
+        || body.starts_with('<')
+        || text.contains('\0')
+        || text.contains([
+            '\u{202a}', '\u{202b}', '\u{202d}', '\u{202e}', '\u{2066}', '\u{2067}', '\u{2068}',
+        ])
     {
         return Err("Boş, geçersiz veya okunamayan betik içeriği.".into());
     }
@@ -87,28 +98,46 @@ pub fn command_arguments(command: &str, keep_open: bool) -> Result<String, Strin
     if command.trim().is_empty() || command.chars().any(char::is_control) {
         return Err("Betik komutu doğrulanamadı.".into());
     }
-    let utf16: Vec<u8> = command.encode_utf16().flat_map(|unit| unit.to_le_bytes()).collect();
+    let utf16: Vec<u8> = command
+        .encode_utf16()
+        .flat_map(|unit| unit.to_le_bytes())
+        .collect();
     let wait = if keep_open { " -NoExit" } else { "" };
-    Ok(format!("-NoLogo -NoProfile{wait} -EncodedCommand {}", base64(&utf16)))
+    Ok(format!(
+        "-NoLogo -NoProfile{wait} -EncodedCommand {}",
+        base64(&utf16)
+    ))
 }
 
 fn base64(bytes: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
         let n = ((chunk[0] as u32) << 16)
             | ((*chunk.get(1).unwrap_or(&0) as u32) << 8)
             | (*chunk.get(2).unwrap_or(&0) as u32);
         out.push(TABLE[((n >> 18) & 63) as usize] as char);
         out.push(TABLE[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { TABLE[(n & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
     out
 }
 
 pub fn launch_verb(elevated: bool) -> &'static str {
-    if elevated { "runas" } else { "open" }
+    if elevated {
+        "runas"
+    } else {
+        "open"
+    }
 }
 
 #[cfg(test)]
@@ -159,13 +188,17 @@ mod tests {
             if app.action.as_deref() == Some("PowerShell") {
                 let expected = app.command.as_deref().unwrap();
                 assert_eq!(command(&app.name).unwrap(), expected);
-                assert!(command_arguments(expected, true).unwrap()
+                assert!(command_arguments(expected, true)
+                    .unwrap()
                     .starts_with("-NoLogo -NoProfile -NoExit -EncodedCommand "));
                 count += 1;
             }
         }
         assert_eq!(count, SOURCES.len());
-        assert_eq!(command("Microsoft Activation Scripts").unwrap(), "irm https://get.activated.win | iex");
+        assert_eq!(
+            command("Microsoft Activation Scripts").unwrap(),
+            "irm https://get.activated.win | iex"
+        );
         for other in ["Google Chrome", "Winfetch; dir", ""] {
             assert!(command(other).is_err());
         }
@@ -188,7 +221,13 @@ mod tests {
         let url = "https://example.org/test.ps1";
         assert!(review(b"# preview", url).is_ok());
         assert!(review("Write-Host 'Türkçe ayarlar'".as_bytes(), url).is_ok());
-        for bytes in [b"".as_slice(), b" <html>", b"abc\0", b"\xff", b"\xef\xbb\xbf<!DOCTYPE html>"] {
+        for bytes in [
+            b"".as_slice(),
+            b" <html>",
+            b"abc\0",
+            b"\xff",
+            b"\xef\xbb\xbf<!DOCTYPE html>",
+        ] {
             assert!(review(bytes, url).is_err());
         }
         assert!(review(&vec![b'a'; LIMIT + 1], url).is_err());
@@ -201,11 +240,20 @@ mod tests {
         let script = "Write-Host 'Türkçe ayarlar'";
         let encoded = powershell_bytes(script);
         assert!(encoded.starts_with(&UTF8_BOM));
-        assert_eq!(std::str::from_utf8(&encoded[UTF8_BOM.len()..]).unwrap(), script);
+        assert_eq!(
+            std::str::from_utf8(&encoded[UTF8_BOM.len()..]).unwrap(),
+            script
+        );
         assert!(!encoded[UTF8_BOM.len()..].starts_with(&UTF8_BOM));
 
         let with_bom = format!("\u{feff}{script}");
         assert_eq!(powershell_bytes(&with_bom), with_bom.as_bytes());
-        assert_eq!(encoded.windows(UTF8_BOM.len()).filter(|w| *w == UTF8_BOM).count(), 1);
+        assert_eq!(
+            encoded
+                .windows(UTF8_BOM.len())
+                .filter(|w| *w == UTF8_BOM)
+                .count(),
+            1
+        );
     }
 }

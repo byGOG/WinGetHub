@@ -439,9 +439,11 @@ mod windows {
         if lines == 0 {
             return None;
         }
-        let has_alpha = bgra.chunks_exact(4).any(|pixel| pixel[3] != 0);
+        let (source_pixels, _) = bgra.as_chunks::<4>();
+        let has_alpha = source_pixels.iter().any(|pixel| pixel[3] != 0);
         let mut rgba = vec![0u8; bgra.len()];
-        for (source, target) in bgra.chunks_exact(4).zip(rgba.chunks_exact_mut(4)) {
+        let (target_pixels, _) = rgba.as_chunks_mut::<4>();
+        for (source, target) in source_pixels.iter().zip(target_pixels.iter_mut()) {
             target[0] = source[2];
             target[1] = source[1];
             target[2] = source[0];

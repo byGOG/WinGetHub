@@ -14,6 +14,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 | PowerShell betikleri | Katalogdaki sabit komutlar, doğrudan çalıştırma, ayrıntı panelinden yönetici olarak çalıştırma, UTF-8 BOM dosya desteği, ek onay penceresi yok | Canlı Windows doğrulaması |
 | Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler; klavye odak halkaları, İçeriğe geç bağlantısı, canlı durum duyuruları, azaltılmış hareket, yüksek kontrast ve zorunlu renk desteği | Canlı ekran okuyucu ve yüksek DPI Windows doğrulaması |
 | Dağıtım | GitHub Releases, tek komut curl.exe indirme, güncel README, core/ui/windows CI ve etiketle otomatik release | İmzalı sürüm ve geri dönüş planı |
+| Kalite kapıları | `cargo fmt --check`, core/Tauri clippy (`-D warnings`), TypeScript strict lint, Dependabot (GitHub Actions/npm/Cargo), `windows-latest` + `windows-2022` matrisi | Daha kapsamlı Windows sürüm matrisi ve canlı UI otomasyonu |
 | Kalıcı hata geçmişi | Son 20 paket işlemi zaman, sonuç, kaynak anlaşması durumu ve logla bu cihazda saklanır. Başarısız işlemler tekrar denenebilir; log panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` altına dosya olarak kaydedilebilir | Log dışa aktarma için tarih/saat seçimi ve filtreler |
 
 ## Güvenlik ve yayın kapıları
@@ -27,10 +28,11 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 
 ## Test durumu
 
-Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutunda UI smoke testi ve Windows derleme iş akışı vardır. Testler örnek WinGet yanıtları ve fixture verileriyle çalışır; gerçek paket işlemi veya betik başlatmaz. Windows çalışma zamanı ve paket eşdeğerliği canlı olarak doğrulanmış sayılmaz.
+Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutunda UI smoke testi, fmt/clippy/lint kapıları, Dependabot ve Windows matrisi (test + clippy + derleme) vardır. Testler örnek WinGet yanıtları ve fixture verileriyle çalışır; gerçek paket işlemi veya betik başlatmaz. Windows çalışma zamanı ve paket eşdeğerliği canlı olarak doğrulanmış sayılmaz.
 
 ## Sürüm geçmişi
 
+- **0.6.21** — Kalite kapıları eklendi: `cargo fmt --check`, core/Tauri clippy (`-D warnings`), TypeScript strict/unused lint, Dependabot yapılandırması ve `windows-latest` + `windows-2022` Windows matrisi. Rust kaynakları rustfmt ile hizalandı; kullanılmayan TypeScript parametresi kaldırıldı.
 - **0.6.20** — Erişilebilirlik ve yüksek DPI iyileştirmeleri: İçeriğe geç bağlantısı, güçlendirilmiş klavye odak halkaları, canlı durum duyuruları, sistem azaltılmış hareket, `prefers-contrast: more`, Windows zorunlu renk modu ve 128×128 kabuk simgeleri.
 - **0.6.19** — Kurulu paket simgeleri Windows `AppsFolder` kabuk listesinden 64×64 PNG olarak çıkarılıyor. Katalog dışı ve logosu olmayan kurulu kartlarda, seçim penceresinde ve terminal sonuçlarında gerçek uygulama simgesi gösteriliyor; gömülü marka logoları ve erişilemeyen durumlarda jenerik yedek korunuyor.
 - **0.6.18** — Katalog dışı kurulu paketler Güncelleme Merkezi'nde seçilip güncellenebiliyor. WinGet kimliği ve kaynağı Rust tarafından doğrulanıyor; güncelleme sonrası paket durumu tam taramayla yenileniyor ve işlem geçmişe kaydediliyor.
