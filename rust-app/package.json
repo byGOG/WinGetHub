@@ -10,6 +10,7 @@
     "tauri": "tauri",
     "predev": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
     "prebuild": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
+    "prelint": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
     "version:sync": "node scripts/version.mjs sync",
     "version:check": "node scripts/version.mjs check",
     "version:bump": "node scripts/version.mjs bump",
