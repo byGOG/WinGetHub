@@ -107,6 +107,18 @@ try {
  assert(!document.body.innerText.includes("Kontrol et"),"Manual lookup remains");
  assert(find(".state.update")&&find(".state.unknown"),"Installed or error state missing");
  assert(find('.state[data-package="Brave"]').textContent==="BELİRSİZ","Failed query marked absent");
+ const cards=find(".cards");
+ assert(cards.id==="app-grid"&&cards.getAttribute("aria-label")==="Uygulama listesi","Grid landmark missing");
+ assert(find(".skip-link")?.getAttribute("href")==="#app-grid","Skip link missing");
+ find(".skip-link").click();
+ assert(document.activeElement===cards,"Skip link does not focus content");
+ cards.blur();
+ const searchInput=find(".search-box input");searchInput.focus();
+ assert(parseFloat(getComputedStyle(find(".search-box")).outlineWidth)>=3,"Search focus ring missing");
+ searchInput.blur();
+ const unnamedButtons=[...document.querySelectorAll("button")].filter(b=>!b.getAttribute("aria-label")&&!b.textContent.trim()&&!b.title);
+ assert(!unnamedButtons.length,"Button without accessible name");
+ assert(find(".scan-note").getAttribute("role")==="status"&&find(".side-tools").getAttribute("role")==="group","Live status or tools group missing");
  if(warmStart)assert(scans===0&&checks===0,"Warm start queried WinGet");
  else assert(find(".scan-note").textContent.includes("Kısmi tarama"),"Original scan error lost");
  assert(firefoxChecks===0&&find(".scan-note").textContent.toLocaleLowerCase("tr").includes("önbellekten"),"Cache not used");
@@ -140,6 +152,7 @@ try {
  document.dispatchEvent(new KeyboardEvent("keydown",{key:"F5"}));
  for(let n=0;n<100&&find(".sync").disabled;n++)await new Promise(resolve=>setTimeout(resolve,50));
  assert(scans===fullScans&&firefoxChecks===1,"F5 must bypass cache");
+ assert(find(".cards").getAttribute("aria-busy")==="false","Busy state stuck after scan");
  assert(!find(".state.unknown")&&find(".scan-note").textContent.includes("Katalog tarandı"),"Unnecessary warning after recovery");
  const beforeAction=checks;
  const savedTime=JSON.parse(localStorage.getItem("wingethub.inventory.v1")).time;
@@ -187,6 +200,7 @@ try {
  // Update-card versions were hard-coded for dark surfaces; every light accent must stay readable.
  backdrop(find("dialog[open]"));
  find('button[aria-label="Güncelleme Merkezi"]').click();
+ assert(find('button[aria-label="Güncelleme Merkezi"]').getAttribute("aria-pressed")==="true","Update Center active state not announced");
  const updateCardEl=find(".update-card");
  assert(updateCardEl&&updateCardEl.querySelector(".version-pair"),"Missing update version pair");
  for(const accent of ["sky","mint","iris","rose","gold","aqua"]){
@@ -406,6 +420,7 @@ try {
  updateCard().click();
  await openPlan("upgrade");
  proceed().click();
+ assert(find("dialog[open] progress")?.getAttribute("aria-label")==="İşlem ilerlemesi","Queue progress label missing");
  for(let n=0;n<100&&find(".sync").disabled;n++)await new Promise(resolve=>setTimeout(resolve,50));
  assert(scans===fullScans&&checks===beforeAction+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"Missing update result or rescan");
  backdrop(find("dialog[open]"));
@@ -462,6 +477,7 @@ try {
  assert(acceptedRuns===beforeAccepted+1&&find("dialog[open]").innerText.includes("Örnek sonuç"),"Agreement retry failed");
  backdrop(find("dialog[open]"));
  find('button[aria-label="Geçmiş"]').click();
+ assert(find(".history-status")?.getAttribute("role")==="status","History status not announced");
  assert(find(".history-item")&&find(".history-item.failed"),"History entries missing");
  assert(document.querySelectorAll(".history-actions .history-copy").length===document.querySelectorAll(".history-item").length,"History log copy actions missing");
  assert(document.querySelectorAll(".history-actions .history-save").length===document.querySelectorAll(".history-item").length,"History log save actions missing");

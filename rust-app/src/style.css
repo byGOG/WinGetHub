@@ -221,7 +221,7 @@ button { transition:background .15s,border-color .15s,color .15s; }
 button:hover:not(:disabled) { background:#2a384d; border-color:#455974; }
 button.primary { color:#091e31; background:#83d2ff; font-weight:650; border-color:transparent; }
 button.primary:hover:not(:disabled) { background:#b0e2ff; }
-button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid #93daff; outline-offset:-2px; }
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .shell { grid-template-columns:238px minmax(0,1fr); }
 .sidebar { background:#121823; border-color:#252f40; padding:18px 13px 14px; }
 .brand { font-size:21px; letter-spacing:-.45px; margin-bottom:14px; gap:11px; }
