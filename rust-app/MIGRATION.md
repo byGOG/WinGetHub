@@ -7,12 +7,12 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 | Alan | Durum | Sonraki iş |
 | --- | --- | --- |
 | Katalog ve logolar | Şema 1 gömülü katalog, doğrulama, HTTPS resmi siteler, kategori ve uygulama logoları. App Installer resmî simgesiyle katalogda; katalog dışı ve logosu olmayan kurulu paketlerde Windows `AppsFolder` kabuk simgesi | Katalog/marka verisini ağdan yenileme ve atomik önbellek |
-| Arama ve kategoriler | Türkçe/ASCII arama, 21 kategori için özgün renkli simgeler, liste/kart görünümü, kategori ve durum filtreleri | Yüksek DPI ve ekran okuyucu canlı duyuruları |
+| Arama ve kategoriler | Türkçe/ASCII arama, 21 kategori için özgün renkli simgeler, liste/kart görünümü, kategori ve durum filtreleri | Canlı ekran okuyucu ile Windows doğrulaması |
 | WinGet tarama | Açılış ve F5 taraması, EN/TR tablo ayrıştırma, eksik sonuçlarda tam kimlik doğrulaması, belirsiz durum, bir saatlik önbellek ve işlem sonrası hedefli yenileme | WinGet API veya daha kapsamlı yerel dil/Unicode testleri |
 | Paket işlemleri | Katalog kaynaklı kurulum, güncelleme, kaldırma ve önbelleğe indirme planları; ek paketler; açık işlem planı onayı; seri kuyruk, canlı log, ilerleme ve durdurma | Kaynak anlaşmaları, Store retry, ek paket sürüm/skip doğrulaması, WebView2 bağımlılığı, etkileşimli fallback |
 | Güncelleme Merkezi | Kurulu/sunulan sürüm çiftleri, sürüm bazlı gizleme ve geri alma, belirsiz sürümler, özel logo ve başlık, App Installer ve seçilebilir katalog dışı WinGet/Store paket güncellemeleri | Kurulu sürümü bilinmeyen katalog dışı paketler için güncelleme seçimi |
 | PowerShell betikleri | Katalogdaki sabit komutlar, doğrudan çalıştırma, ayrıntı panelinden yönetici olarak çalıştırma, UTF-8 BOM dosya desteği, ek onay penceresi yok | Canlı Windows doğrulaması |
-| Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler | Yüksek DPI ve erişilebilirlik |
+| Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler; klavye odak halkaları, İçeriğe geç bağlantısı, canlı durum duyuruları, azaltılmış hareket, yüksek kontrast ve zorunlu renk desteği | Canlı ekran okuyucu ve yüksek DPI Windows doğrulaması |
 | Dağıtım | GitHub Releases, tek komut curl.exe indirme, güncel README, core/ui/windows CI ve etiketle otomatik release | İmzalı sürüm ve geri dönüş planı |
 | Kalıcı hata geçmişi | Son 20 paket işlemi zaman, sonuç, kaynak anlaşması durumu ve logla bu cihazda saklanır. Başarısız işlemler tekrar denenebilir; log panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` altına dosya olarak kaydedilebilir | Log dışa aktarma için tarih/saat seçimi ve filtreler |
 
@@ -31,6 +31,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.20** — Erişilebilirlik ve yüksek DPI iyileştirmeleri: İçeriğe geç bağlantısı, güçlendirilmiş klavye odak halkaları, canlı durum duyuruları, sistem azaltılmış hareket, `prefers-contrast: more`, Windows zorunlu renk modu ve 128×128 kabuk simgeleri.
 - **0.6.19** — Kurulu paket simgeleri Windows `AppsFolder` kabuk listesinden 64×64 PNG olarak çıkarılıyor. Katalog dışı ve logosu olmayan kurulu kartlarda, seçim penceresinde ve terminal sonuçlarında gerçek uygulama simgesi gösteriliyor; gömülü marka logoları ve erişilemeyen durumlarda jenerik yedek korunuyor.
 - **0.6.18** — Katalog dışı kurulu paketler Güncelleme Merkezi'nde seçilip güncellenebiliyor. WinGet kimliği ve kaynağı Rust tarafından doğrulanıyor; güncelleme sonrası paket durumu tam taramayla yenileniyor ve işlem geçmişe kaydediliyor.
 - **0.6.17** — Kalıcı işlem geçmişi ve hata merkezi eklendi. Son 20 paket işlemi zaman, sonuç ve logla saklanıyor; başarısız işlemler tekrar denenebiliyor, loglar panoya kopyalanabiliyor veya dosyaya kaydedilebiliyor.

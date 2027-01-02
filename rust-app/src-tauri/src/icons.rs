@@ -384,7 +384,7 @@ mod windows {
         let mut bitmap: HBITMAP = null_mut();
         if ((*factory_vtbl).get_image)(
             factory.0,
-            SIZE { cx: 64, cy: 64 },
+            SIZE { cx: 128, cy: 128 },
             SIIGBF_ICONONLY,
             &mut bitmap,
         ) < 0

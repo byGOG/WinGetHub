@@ -238,7 +238,7 @@ function showHistory(){
   }
   body.append(list);
  }
- const status=el("p","","history-status");historyStatus=status;body.append(status);
+ const status=el("p","","history-status");status.setAttribute("role","status");historyStatus=status;body.append(status);
  const clear=button("Geçmişi temizle","İşlem geçmişini temizle",()=>{history.splice(0,history.length);saveHistory();renderTools();showHistory();},"quiet");
  systemPopup("İşlem geçmişi",body,panelActions(clear,button("Kapat","Geçmiş penceresini kapat",()=>popup.close(),"primary")));
 }
@@ -329,11 +329,12 @@ const updateText=()=>{const n=updateCounts();return updateSummary(n.confirmed,n.
 const source=(a:Entry)=>a.InstallArguments?.includes("msstore")?"Microsoft Store":"WinGet";
 const website=(a:Entry)=>!!(a.Url||catalog?.OfficialWebsites[a.Name]);
 
+const skip=el("a","İçeriğe geç","skip-link");skip.href="#app-grid";skip.addEventListener("click",event=>{event.preventDefault();grid.focus();});root.append(skip);
 const shell=el("div","","shell");root.append(shell);
 const sidebar=el("aside","","sidebar");const brand=el("div","","brand");const brandImg=el("img");brandImg.src="/brand-logos/wingethub.png";brandImg.alt="";const updateCenterLogo="/brand-logos/update-center.png";
 const brandText=el("div");brandText.append(el("strong","WinGetHub"),el("p","Uygulama merkezi","muted"));brand.append(brandImg,brandText);
 const nav=el("nav");nav.setAttribute("aria-label","Kategoriler");
-const sideTools=el("div","","side-tools");
+const sideTools=el("div","","side-tools");sideTools.setAttribute("role","group");sideTools.setAttribute("aria-label","Araçlar");
  sidebar.append(brand,el("p","KATEGORİLER","side-label"),nav,el("p","ARAÇLAR","side-label tools-label"),sideTools);
 const workspace=el("main","","workspace");shell.append(sidebar,workspace);
 const top=el("header","","top");const heading=el("h1","Paket merkezi");const search=el("input");search.type="search";search.placeholder="Uygulama veya paket kimliği ara…";search.setAttribute("aria-label","Uygulama ara");
@@ -357,8 +358,8 @@ for(const [name,title] of [["list","Liste görünümü"],["grid","Kart görünü
 const viewBar=el("div","","view-bar");viewBar.append(filters,sort,modes);
 const scanBar=el("div","","scan-bar");
 const scanNote=el("p","WinGet taraması bekleniyor…","scan-note");scanNote.setAttribute("role","status");
-const grid=el("section","","cards");grid.setAttribute("aria-label","Uygulama listesi");
-const actions=el("footer","","actions");
+const grid=el("section","","cards");grid.id="app-grid";grid.tabIndex=-1;grid.setAttribute("aria-label","Uygulama listesi");
+const actions=el("footer","","actions");actions.setAttribute("role","group");actions.setAttribute("aria-label","Paket işlemleri");
 const total=button("","Seçilen uygulamaları göster",showSelection,"count");
 total.setAttribute("aria-haspopup","dialog");
 const clear=button("","Seçimi temizle",()=>{selected.clear();if(updatesView)externalSelection.clear();render();},"quiet");
@@ -404,7 +405,7 @@ function refreshFromPopup(){popup.close();void scan();}
 function statusList(...rows:HTMLElement[]){const list=el("div","","status-list");list.append(...rows);return list;}
 function diagnostics(text:string){return el("p",text,"panel-note");}
 
-function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Ayrıntıları kapat"));}
+function showHelp(){openPopup("Klavye kısayolları",el("p","F1 — Yardım"),el("p","Ctrl+, — Ayarlar"),el("p","F5 — WinGet taramasını yenile"),el("p","Ctrl+F — Arama"),el("p","Esc — Açık pencereyi kapat"));}
 function showError(e:unknown){scanNote.textContent=String(e);scanNote.title=String(e);}
 async function openTool(target:"activation"|"defender"|"uac"|"cache"|"winget"){try{await invoke("open_system_tool",{target});}catch(e){showError(e);}}
 let releaseInfo:LatestRelease|null=null;
@@ -484,7 +485,7 @@ function sideButton(label:string,detail:string,icon:string,fn:()=>void,cls=""){
  const b=button("",label,fn,"side-action "+cls);const text=el("span","","side-action-text");text.append(el("strong",label),el("small",detail,"muted"));const types:Record<string,IconName>={"Microsoft Defender":"shield","UAC Ayarları":"settings","Ayarlar":"settings","Geçmiş":"history","Hakkında":"info","WinGet":"terminal"};
  const mark=el("span","","side-icon");
  if(label==="Güncelleme Merkezi"){mark.classList.add("update-logo");const logo=el("img");logo.src=updateCenterLogo;logo.alt="";mark.append(logo);}else mark.append(glyph(types[label]??"info"));b.append(mark,text,el("span","›","muted"));
- if(label==="Güncelleme Merkezi")b.classList.toggle("active",updatesView);
+ if(label==="Güncelleme Merkezi"){b.classList.toggle("active",updatesView);b.setAttribute("aria-pressed",String(updatesView));}
  return b;
 }
 function renderTools(){
@@ -769,6 +770,7 @@ function selectable(a:Entry){
 }
 function render(){
  if(!catalog)return;
+ grid.setAttribute("aria-busy",String(scanning||running));
  selected=updatesView?updateSelection:installSelection;
  if(!scanning){
   for(const app of catalog.Applications){
@@ -1113,7 +1115,7 @@ async function startQueue(names:string[],operation:Operation,plans:Plan[],accept
  let historyLog="";
  const write=(chunk:string,icon?:HTMLElement)=>{if(chunk)historyLog=(historyLog+chunk).slice(-32000);paintLog(chunk,icon);};
  const output=new Channel<string>(write);
- const bar=el("progress");bar.max=plans.length;bar.value=0;
+ const bar=el("progress");bar.max=plans.length;bar.value=0;bar.setAttribute("aria-label","İşlem ilerlemesi");
  const stop=button("Kalanları durdur","Kalan paketleri durdur",async()=>{
   stop.disabled=true;
   try{await invoke("stop_packages");stop.textContent="Mevcut işlem bekleniyor…";}

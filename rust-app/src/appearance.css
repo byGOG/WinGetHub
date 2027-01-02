@@ -21,7 +21,7 @@
 .sidebar {background:var(--rail);border-color:var(--line);}
 .workspace {background:var(--canvas);}
 :root[data-palette=night] .workspace {background:radial-gradient(ellipse at 92% 0%,var(--tint),transparent 45%),var(--canvas);}
-:root :is(button,select,input):focus-visible {outline-color:var(--accent);}
+:root :is(button,select,input,a,summary,[tabindex]):focus-visible {outline-color:var(--accent);}
 :root :is(.muted,.side-label,.stats .pill,.scan-note,.search-box input::placeholder,.filter-strip button,.modes button,nav button,.actions .quiet) {color:var(--soft);}
 :root :is(.stats .pill:last-child,.visibility-toggle,.side-icon,.sync) {color:var(--accent);}
 :root .side-icon {background:var(--tint);}
@@ -225,3 +225,29 @@
 .history-actions {display:flex;flex-wrap:wrap;gap:7px;}
 .history-actions button {font-size:11px;padding:6px 9px;border-radius:8px;}
 .history-status {margin:0;min-height:16px;font-size:11px;color:var(--soft);overflow-wrap:anywhere;}
+
+/* Keyboard focus, skip link and high-contrast modes. */
+:root .search-box:has(input:focus-visible) {outline:3px solid var(--accent);outline-offset:3px;}
+:root .cards:focus-visible {outline:3px solid var(--accent);outline-offset:4px;border-radius:10px;}
+.skip-link {position:fixed;z-index:1000;top:8px;left:8px;padding:9px 13px;border:2px solid var(--accent);border-radius:9px;background:var(--surface);color:var(--ink);font-weight:650;text-decoration:none;transform:translateY(-180%);transition:transform .15s ease;}
+.skip-link:focus,.skip-link:focus-visible {transform:translateY(0);}
+
+@media (prefers-reduced-motion: reduce) {
+ *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}
+
+@media (prefers-contrast: more) {
+ :root :is(.muted,.side-label,.stats .pill,.scan-note,.filter-strip button,.modes button,nav button,.actions .quiet,.pref-status,.history-summary,.history-names,.history-item small,.update-banner-copy small,.update-kicker,.update-filters button,.selection-summary>span:last-child,.selection-item small,.selection-source,.report-time,.version-pair small,.version-pair strong) {color:var(--ink)!important;opacity:1!important;}
+ :root .search-box input::placeholder {color:var(--ink)!important;opacity:1!important;}
+ :root :is(.app-card,.popup,.drawer,.actions,.search-box,.update-dashboard,.metric,.version-box,.fields,.pref-section,.pref-row,.history-item,.update-banner,.selection-item) {border-color:color-mix(in srgb,var(--ink) 55%,transparent)!important;}
+ :root :is(button,select,input,a,summary,[tabindex]):focus-visible {outline-color:var(--ink)!important;}
+ :root .search-box:has(input:focus-visible) {outline-color:var(--ink)!important;}
+}
+
+@media (forced-colors: active) {
+ :root :is(button,select,input,a,summary,[tabindex]),:root :is(.app-card,.popup,.drawer,.actions,.search-box,.update-dashboard,.metric,.version-box,.fields,.pref-section,.pref-row,.history-item,.update-banner,.selection-item,.side-action,.nav-icon,.app-icon) {border-color:CanvasText!important;box-shadow:none!important;}
+ :root :is(button,select,input,a,summary,[tabindex]):focus-visible,:root .search-box:has(input:focus-visible) {outline:3px solid Highlight!important;outline-offset:3px!important;}
+ :root :is(nav button.active,.side-action.active,.filter-strip [aria-pressed=true],.modes [aria-pressed=true],.actions .download,.preferences [aria-pressed=true],button.primary,.pref-accent button[aria-pressed=true]) {background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;}
+ :root :is(.app-card.chosen,.app-card.selectable:has(input:checked)) {outline:2px solid Highlight!important;outline-offset:1px!important;}
+ .skip-link {background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;}
+}
