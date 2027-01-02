@@ -15,6 +15,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 | Arayüz ve kişiselleştirme | Türkçe arayüz, renkli araç kartları, kategori simgeleri, Ayarlar paneli; tema, vurgu, yoğunluk, simge/yazı boyutu, animasyon, terminal, başlangıç, ışıma, araç stili ve hızlı işlemler; klavye odak halkaları, İçeriğe geç bağlantısı, canlı durum duyuruları, azaltılmış hareket, yüksek kontrast ve zorunlu renk desteği | Canlı ekran okuyucu ve yüksek DPI Windows doğrulaması |
 | Dağıtım | GitHub Releases, tek komut curl.exe indirme, güncel README, core/ui/windows CI ve etiketle otomatik release | İmzalı sürüm ve geri dönüş planı |
 | Kalite kapıları | `cargo fmt --check`, core/Tauri clippy (`-D warnings`), TypeScript strict lint, Dependabot (GitHub Actions/npm/Cargo), `windows-latest` + `windows-2022` matrisi | Daha kapsamlı Windows sürüm matrisi ve canlı UI otomasyonu |
+| Açık kaynak | MIT lisansı, CONTRIBUTING.md, SECURITY.md, paket/Cargo lisans ve depo meta verileri, üçüncü taraf marka notu | CODE_OF_CONDUCT.md ve sürüm imzalama |
 | Kalıcı hata geçmişi | Son 20 paket işlemi zaman, sonuç, kaynak anlaşması durumu ve logla bu cihazda saklanır. Başarısız işlemler tekrar denenebilir; log panoya kopyalanabilir veya `%LOCALAPPDATA%\WinGetHub\logs` altına dosya olarak kaydedilebilir | Log dışa aktarma için tarih/saat seçimi ve filtreler |
 
 ## Güvenlik ve yayın kapıları
@@ -25,6 +26,7 @@ WinGetHub, Rust + Tauri 2 + TypeScript (Vite) ile geliştirilen Windows 10/11 Wi
 - PowerShell betikleri otomatik çalıştırılmaz. WinGetHub yürütme ilkesini değiştirmez; üçüncü taraf içerik kullanıcı değerlendirmesine kalır.
 - CI gerçek paket kurma, kaldırma, indirme veya katalog betiği çalıştırmaz.
 - Yeni binary ve katalog dağıtımından önce Windows 10/11 testleri, dependency lock dosyaları, imzalı sürüm ve geri dönüş planı gerekir.
+- Güvenlik açıkları public issue yerine [SECURITY.md](../SECURITY.md) içindeki özel kanaldan bildirilir; katkılar MIT lisansı altında kabul edilir.
 
 ## Test durumu
 
@@ -32,6 +34,7 @@ Saf Rust birim ve entegrasyon testleri, ön yüz testleri, üç pencere boyutund
 
 ## Sürüm geçmişi
 
+- **0.6.22** — Açık kaynak dosyaları eklendi: MIT lisansı, Türkçe katkı rehberi, güvenlik politikası ve paket/Cargo lisans-depo meta verileri. README ve envanter lisans, katkı ve güvenlik bağlantılarıyla güncellendi.
 - **0.6.21** — Kalite kapıları eklendi: `cargo fmt --check`, core/Tauri clippy (`-D warnings`), TypeScript strict/unused lint, Dependabot yapılandırması ve `windows-latest` + `windows-2022` Windows matrisi. Rust kaynakları rustfmt ile hizalandı; kullanılmayan TypeScript parametresi kaldırıldı.
 - **0.6.20** — Erişilebilirlik ve yüksek DPI iyileştirmeleri: İçeriğe geç bağlantısı, güçlendirilmiş klavye odak halkaları, canlı durum duyuruları, sistem azaltılmış hareket, `prefers-contrast: more`, Windows zorunlu renk modu ve 128×128 kabuk simgeleri.
 - **0.6.19** — Kurulu paket simgeleri Windows `AppsFolder` kabuk listesinden 64×64 PNG olarak çıkarılıyor. Katalog dışı ve logosu olmayan kurulu kartlarda, seçim penceresinde ve terminal sonuçlarında gerçek uygulama simgesi gösteriliyor; gömülü marka logoları ve erişilemeyen durumlarda jenerik yedek korunuyor.
