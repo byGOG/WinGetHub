@@ -1,6 +1,6 @@
 <img src="src-tauri/icons/icon.png" width="72" alt="WinGetHub">
 
-# WinGetHub 0.6.21
+# WinGetHub 0.6.22
 
 Windows 10 ve 11 için WinGet uygulama merkezi. ZIP arşivinden WinGetHub.exe dosyasını çıkarıp açın. İlk açılışta yeni uygulama kimliği nedeniyle tercihler ve tarama sonuçları sıfırdan oluşturulabilir.
 
@@ -53,6 +53,10 @@ Tarayıcı testi, derlenmiş ön yüzü örnek WinGet yanıtlarıyla çalıştı
 Kurulu paket simgeleri tarama sonrasında arka planda Windows `AppsFolder` kabuk listesinden alınır ve süreç belleğinde önbelleğe alınır. Eşleşme paket adına göre yapılır; bulunan 128×128 PNG simgeler yüksek DPI ekranlarda katalog dışı kartlarda, seçim penceresinde ve terminal sonuçlarında kullanılır. Gömülü marka logosu olan kartlar kendi logosunu kullanmaya devam eder; logo yüklenemezse veya logosu olmayan bir kurulu paketse kabuk simgesine düşülür. Windows listesinde bulunamayan uygulamalar için mevcut jenerik simge/baş harf yedeği korunur.
 
 Klavye kullanıcıları için sayfanın başında **İçeriğe geç** bağlantısı bulunur; tüm düğme, seçim kutusu, bağlantı ve açılır bölümlerde görünür `:focus-visible` halkası kullanılır. `role="status"` ile tarama, kuyruk, geçmiş ve ayar durumları ekran okuyucuya duyurulur. Sistem azaltılmış hareket tercihi, `prefers-contrast: more`, Windows `forced-colors` modu ve yüksek DPI için ayrı stiller/128×128 simgeler uygulanır.
+
+## Lisans
+
+Kök dizindeki [MIT Lisansı](../LICENSE) geçerlidir. Katkılar için [CONTRIBUTING.md](../CONTRIBUTING.md), güvenlik bildirimleri için [SECURITY.md](../SECURITY.md) dosyasına bak.
 
 ### İşlem akışı
 
