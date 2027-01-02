@@ -24,6 +24,7 @@ jobs:
           if ($tag -ne $version) { throw "Tag v$tag package.json $version ile eşleşmiyor." }
       - run: npm ci
       - run: npm run version:check
+      - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npm run tauri -- build --no-bundle -- --locked

@@ -45,9 +45,8 @@ fn clean(input: &str) -> String {
 
 fn starts(header: &str) -> Vec<(usize, String)> {
     let mut result = Vec::new();
-    let mut pos = 0;
     let mut prev_space = true;
-    for ch in header.chars() {
+    for (pos, ch) in header.chars().enumerate() {
         if !ch.is_whitespace() {
             if prev_space {
                 result.push((pos, String::new()));
@@ -57,7 +56,6 @@ fn starts(header: &str) -> Vec<(usize, String)> {
             }
         }
         prev_space = ch.is_whitespace();
-        pos += 1;
     }
     result
 }
@@ -257,21 +255,35 @@ pub fn scan() -> Inventory {
 // Only query a validated package from the bundled catalog. No user-supplied CLI flags.
 pub fn check_package(name: &str) -> Result<Option<Package>, String> {
     let catalog = Catalog::bundled()?;
-    let app = catalog.applications.iter().find(|a| a.name == name).ok_or("Kayıt bulunamadı")?;
+    let app = catalog
+        .applications
+        .iter()
+        .find(|a| a.name == name)
+        .ok_or("Kayıt bulunamadı")?;
     let source = app.package_source()?;
     let id = app.id.as_deref().ok_or("Paket kimliği yok")?;
     check_id(id, source)
 }
 
 pub(crate) fn check_id(id: &str, source: &str) -> Result<Option<Package>, String> {
-    let result = run_winget(&["list", "--id", id, "--exact", "--source", source, "--disable-interactivity"])?;
+    let result = run_winget(&[
+        "list",
+        "--id",
+        id,
+        "--exact",
+        "--source",
+        source,
+        "--disable-interactivity",
+    ])?;
     exact_result(id, result)
 }
 
 fn exact_result(id: &str, result: ReadResult) -> Result<Option<Package>, String> {
     // APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND
-    if !result.success && result.code.map(|c| c as u32) == Some(0x8A150014)
-        && result.stderr.trim().is_empty() {
+    if !result.success
+        && result.code.map(|c| c as u32) == Some(0x8A150014)
+        && result.stderr.trim().is_empty()
+    {
         return Ok(None);
     }
     if result.success {
@@ -417,7 +429,10 @@ mod tests {
     #[test]
     fn winget_shortcut_matches_frontend() {
         for target in [r#""winget""#, r#""win_get""#] {
-            assert!(matches!(serde_json::from_str::<SystemShortcut>(target), Ok(SystemShortcut::WinGet)));
+            assert!(matches!(
+                serde_json::from_str::<SystemShortcut>(target),
+                Ok(SystemShortcut::WinGet)
+            ));
         }
         assert!(serde_json::from_str::<SystemShortcut>(r#""arbitrary""#).is_err());
     }
@@ -425,9 +440,15 @@ mod tests {
     #[test]
     fn exact_lookup_does_not_treat_errors_as_absence() {
         let response = |code: u32| ReadResult {
-            success: code == 0, code: Some(code as i32), stdout: String::new(), stderr: String::new()
+            success: code == 0,
+            code: Some(code as i32),
+            stdout: String::new(),
+            stderr: String::new(),
         };
-        assert_eq!(exact_result("Example.App", response(0x8A150014)).unwrap(), None);
+        assert_eq!(
+            exact_result("Example.App", response(0x8A150014)).unwrap(),
+            None
+        );
         assert!(exact_result("Example.App", response(1)).is_err());
         assert!(exact_result("Example.App", response(0)).is_err());
     }

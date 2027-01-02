@@ -1,11 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod icons;
 mod packages;
 mod scripts;
-mod icons;
+use tauri_plugin_opener::OpenerExt;
 use wingethub_core::inventory::{self, Inventory, SystemShortcut};
 use wingethub_core::{Catalog, ExternalPackage, Operation, Plan, ReadOperation, ReadResult};
-use tauri_plugin_opener::OpenerExt;
 
 #[tauri::command]
 fn catalog() -> Result<Catalog, String> {
@@ -19,7 +19,13 @@ fn plan_packages(
     operation: Operation,
     accept_source: bool,
 ) -> Result<Vec<Plan>, String> {
-    Catalog::bundled()?.plan_requests(&names, &external, operation, &wingethub_core::download_directory(), accept_source)
+    Catalog::bundled()?.plan_requests(
+        &names,
+        &external,
+        operation,
+        &wingethub_core::download_directory(),
+        accept_source,
+    )
 }
 
 #[tauri::command]
@@ -41,7 +47,10 @@ fn open_website(app: tauri::AppHandle, name: String) -> Result<(), String> {
 #[tauri::command]
 fn open_releases_page(app: tauri::AppHandle) -> Result<(), String> {
     app.opener()
-        .open_url("https://github.com/byGOG/WinGetHub/releases/latest", None::<&str>)
+        .open_url(
+            "https://github.com/byGOG/WinGetHub/releases/latest",
+            None::<&str>,
+        )
         .map_err(|e| e.to_string())
 }
 
@@ -86,7 +95,9 @@ async fn package_details(name: String) -> Result<ReadResult, String> {
 }
 
 #[tauri::command]
-async fn installed_icons(requests: Vec<icons::IconRequest>) -> Result<Vec<icons::InstalledIcon>, String> {
+async fn installed_icons(
+    requests: Vec<icons::IconRequest>,
+) -> Result<Vec<icons::InstalledIcon>, String> {
     tauri::async_runtime::spawn_blocking(move || icons::resolve(requests))
         .await
         .map_err(|e| e.to_string())
@@ -103,7 +114,9 @@ fn launch_application(app: tauri::AppHandle, name: String) -> Result<(), String>
 #[tauri::command]
 fn open_system_tool(app: tauri::AppHandle, target: SystemShortcut) -> Result<(), String> {
     match target {
-        SystemShortcut::Activation => app.opener().open_url("ms-settings:activation", None::<&str>),
+        SystemShortcut::Activation => app
+            .opener()
+            .open_url("ms-settings:activation", None::<&str>),
         SystemShortcut::Defender => app.opener().open_url("windowsdefender:", None::<&str>),
         SystemShortcut::WinGet => app.opener().open_url(
             "https://learn.microsoft.com/windows/package-manager/winget/",

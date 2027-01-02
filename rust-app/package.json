@@ -1,14 +1,16 @@
 {
   "name": "wingethub-desktop",
-  "version": "0.6.20",
+  "version": "0.6.21",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build",
+    "lint": "tsc --noEmit",
     "tauri": "tauri",
     "predev": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
     "prebuild": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
+    "prelint": "node scripts/version.mjs sync && node scripts/prepare-logos.mjs",
     "version:sync": "node scripts/version.mjs sync",
     "version:check": "node scripts/version.mjs check",
     "version:bump": "node scripts/version.mjs bump",
